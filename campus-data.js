@@ -6,16 +6,33 @@
  * view: 앞이 다른 건물에 가려진 시설을 선택했을 때의 시점 (theta 좌우, phi 위아래, r 거리)
  */
 window.CAMPUS = {
-  /* 교표의 상징. crop: 휘장 그림(512px 너비)에서 보여 줄 부분 [왼쪽, 위, 크기] */
+  /* 교표의 상징. crop: 휘장 그림(512px 너비)에서 보여 줄 부분 [왼쪽, 위, 크기]
+     layer: img/symbol/의 레이어 PNG 이름, about: 소개 페이지의 설명 */
   identity: {
     name: "서림대학교", hanja: "西林大學校", en: "SEORIM COLLEGE",
     symbols: [
-      { name: "은행나무", text: "배움과 성장, 함께 이루는 숲.", crop: [22, 212, 236] },
-      { name: "나침반별", text: "각자의 꿈과 나아갈 방향.", crop: [152, 106, 206] },
-      { name: "방패", text: "학문의 가치와 신뢰.", crop: null },
-      { name: "지평선", text: "새로운 가능성과 미래.", crop: [146, 408, 216] }
+      { name: "은행나무", text: "배움과 성장, 함께 이루는 숲.", crop: [22, 212, 236], layer: "ginkgo",
+        about: "마주 선 두 그루입니다. 줄기에서 갈라진 가지마다 부채꼴 은행잎이 펼쳐지고, 두 나무의 잎이 가운데에서 만나 숲을 이룹니다." },
+      { name: "나침반별", text: "각자의 꿈과 나아갈 방향.", crop: [152, 106, 206], layer: "star",
+        about: "네 방위를 가리키는 긴 빛과 그 사이의 짧은 빛으로 이루어진 여덟 갈래 별입니다. 둘레의 가는 선은 별빛이 퍼지는 모습입니다." },
+      { name: "방패", text: "학문의 가치와 신뢰.", crop: null, layer: "shield",
+        about: "다른 세 문양을 담는 바탕입니다. 네이비 면에 금색 선을 두 겹으로 두르고, 맨 위에 작은 별을 올렸습니다." },
+      { name: "지평선", text: "새로운 가능성과 미래.", crop: [146, 408, 216], layer: "horizon",
+        about: "두 나무가 뿌리내린 둥근 땅의 선입니다. 그 아래 꺾인 선 세 개는 지평선을 향해 위로 나아갑니다." }
     ]
   },
+
+  /* 학과 모노그램과 과잠. file: img/dept/ PNG 이름, back: 과잠 등판의 줄 나눔 */
+  departments: [
+    { no: "01", name: "호텔조리학과", mark: "HC", file: "hotel-culinary", back: ["HOTEL", "CULINARY ARTS"] },
+    { no: "02", name: "모델학과", mark: "M", file: "model", back: ["MODEL"] },
+    { no: "03", name: "방송영상학과", mark: "BF", file: "broadcasting-film", back: ["BROADCASTING", "& FILM"] },
+    { no: "04", name: "실용음악학과", mark: "PM", file: "practical-music", back: ["PRACTICAL MUSIC"] },
+    { no: "05", name: "패션디자인학과", mark: "FD", file: "fashion-design", back: ["FASHION DESIGN"] },
+    { no: "06", name: "뷰티미용학과", mark: "B", file: "beauty", back: ["BEAUTY", "& COSMETOLOGY"] },
+    { no: "07", name: "시각디자인학과", mark: "VD", file: "visual-design", back: ["VISUAL DESIGN"] },
+    { no: "08", name: "호텔관광경영학과", mark: "TM", file: "tourism-management", back: ["HOTEL & TOURISM", "MANAGEMENT"] }
+  ],
 
   characters: {
     yijun: {

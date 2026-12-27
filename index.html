@@ -3,67 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>서림대학교 캠퍼스 맵</title>
-<meta name="description" content="서림대학교 캠퍼스를 3D로 둘러보고 시설별 학과와 정보를 확인하는 지도">
+<title>서림대학교</title>
+<meta name="description" content="서림대학교 교표의 상징과 여덟 학과의 모노그램, 과잠을 소개하는 페이지">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <meta name="theme-color" content="#142b49">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="intro.css">
 </head>
 <body>
-<div id="stage"></div>
-<div id="labels"></div>
 
-<nav class="sign" aria-label="캠퍼스 시설">
-  <div class="brand">
-    <button id="brand-crest" type="button" aria-label="교표의 상징 보기" title="교표의 상징 보기"><img class="shield" src="img/emblem.webp" width="512" height="645" alt=""></button>
-    <div><h1><img class="mark" src="img/wordmark.webp" width="452" height="124" alt="서림대학교 Seorim College"></h1><p>캠퍼스 맵</p></div>
-  </div>
-  <ol id="list"></ol>
+<header class="intro">
+  <h1>
+    <span class="crest">
+      <img src="img/symbol/shield-line.png" width="768" height="968" alt="">
+      <img src="img/symbol/horizon.png" width="768" height="968" alt="">
+      <img src="img/symbol/ginkgo.png" width="768" height="968" alt="">
+      <img src="img/symbol/star.png" width="768" height="968" alt="">
+    </span>
+    <img class="mark" src="img/wordmark-large.webp" width="904" height="250" alt="서림대학교 Seorim College">
+  </h1>
+  <a class="down" href="#symbol" aria-label="교표의 상징으로 내려가기"><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M4 4 24 12 44 4M12 16 24 21 36 16"/></svg></a>
+</header>
+
+<nav aria-label="페이지 안내">
+  <a class="logo" href="#"><img src="img/wordmark.webp" width="452" height="124" alt="서림대학교 처음으로"></a>
+  <a href="#symbol">교표의 상징</a>
+  <a href="#dept">학과 소개</a>
+  <a href="map.html">캠퍼스 맵</a>
 </nav>
 
-<aside id="info" class="panel" aria-live="polite" aria-labelledby="info-name" hidden>
-  <img id="info-photo" width="680" height="340" alt="" hidden>
-  <header><span class="no" id="info-no"></span><h2 id="info-name"></h2><button id="close" class="close" type="button" aria-label="시설 정보 닫기">×</button></header>
-  <p class="summary" id="info-summary"></p>
-  <div id="info-body"></div>
-</aside>
+<main>
+<section id="symbol" class="symbol" aria-labelledby="symbol-title">
+  <div class="stage">
+    <div class="stack" id="stack" aria-hidden="true">
+      <img data-layer="shield" src="img/symbol/shield.png" width="768" height="968" alt="">
+      <img data-layer="horizon" src="img/symbol/horizon.png" width="768" height="968" alt="">
+      <img data-layer="ginkgo" src="img/symbol/ginkgo.png" width="768" height="968" alt="">
+      <img data-layer="star" src="img/symbol/star.png" width="768" height="968" alt="">
+    </div>
+    <button id="fold" type="button" aria-pressed="false">하나로 겹치기</button>
+  </div>
+  <div class="layers">
+    <h2 id="symbol-title">교표의 상징</h2>
+    <p class="lead">교표는 방패 위에 지평선, 은행나무, 나침반별을 차례로 겹친 그림입니다.</p>
+    <div id="layers"></div>
+  </div>
+</section>
 
-<aside id="crest" class="panel" aria-labelledby="crest-title" hidden>
-  <header>
-    <img class="shield" src="img/emblem.webp" width="512" height="645" alt="서림대학교 휘장">
-    <img class="mark" src="img/wordmark.webp" width="452" height="124" alt="서림대학교 Seorim College">
-    <p id="crest-hanja" lang="zh-Hant"></p>
-    <button id="crest-close" class="close" type="button" aria-label="교표의 상징 닫기">×</button>
-  </header>
-  <h2 id="crest-title">교표의 상징</h2>
-  <ul id="crest-list"></ul>
-</aside>
+<figure class="flag">
+  <img src="img/flag.webp" width="1536" height="1024" loading="lazy" alt="금색 술을 단 네이비 천에 교표와 서림대학교 글자를 수놓은 의전 깃발">
+  <figcaption>서림대학교 의전 깃발</figcaption>
+</figure>
 
-<div class="tools" role="toolbar" aria-label="지도 조작">
-  <button class="ic" id="left" type="button" aria-label="왼쪽으로 회전" title="왼쪽으로 회전"><svg viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M5 10a8 8 0 1 1-1 5"/></svg></button>
-  <button class="ic" id="right" type="button" aria-label="오른쪽으로 회전" title="오른쪽으로 회전"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19 10a8 8 0 1 0 1 5"/></svg></button>
-  <button class="ic" id="in" type="button" aria-label="확대" title="확대"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button class="ic" id="out" type="button" aria-label="축소" title="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-  <hr>
-  <button id="pan" type="button" aria-pressed="false" title="켜면 끌어서 시점을 이동합니다">이동</button>
-  <button id="top" type="button" aria-pressed="false">탑뷰</button>
-  <button id="home" type="button" title="처음 시점으로">처음</button>
-  <hr>
-  <button id="fest" type="button" aria-pressed="false" title="서림제 기간의 광장과 운동장 보기">서림제</button>
-</div>
-<p id="fail" role="alert" hidden>이 브라우저에서 3D 지도를 표시하지 못했습니다. 시설 정보는 목록에서 볼 수 있습니다.</p>
+<section id="dept" class="dept" aria-labelledby="dept-title">
+  <div class="wrap">
+    <h2 id="dept-title">학과 모노그램과 과잠</h2>
+    <p class="lead">여덟 학과는 같은 과잠을 입고, 등판의 학과 영문명과 왼쪽 손목의 모노그램으로 서로를 구분합니다.</p>
+    <div class="view" id="view" aria-live="polite">
+      <img id="v-jacket" width="1060" height="490" alt="">
+      <div class="card">
+        <img id="v-mark" width="512" height="512" alt="">
+        <h3 id="v-name"></h3>
+        <p id="v-en" lang="en"></p>
+        <p id="v-place"></p>
+        <p class="get">모노그램 PNG <a id="v-ivory" download>아이보리</a> <a id="v-navy" download>네이비</a></p>
+      </div>
+    </div>
+    <ul class="marks" id="marks"></ul>
+  </div>
+</section>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<section class="rule" aria-labelledby="rule-title">
+  <div class="wrap">
+    <h2 id="rule-title">과잠 공통 디자인</h2>
+    <div class="parts">
+      <article>
+        <img src="img/jacket/chest.webp" width="840" height="630" loading="lazy" alt="과잠 앞면 왼쪽 가슴의 작은 방패 교표">
+        <h3>앞면 왼쪽 가슴</h3>
+        <p>방패 교표를 작게 놓습니다. 학교 색상과 문양은 그대로 지킵니다.</p>
+      </article>
+      <article>
+        <img src="img/jacket/back.webp" width="840" height="630" loading="lazy" alt="과잠 등판의 아치형 SEORIM UNIV. 글자와 학과 영문명">
+        <h3>등판</h3>
+        <p>아치형 세리프 글자 SEORIM UNIV. 아래에 학과 영문명만 작게 넣습니다. 긴 이름은 두 줄로 나누고, 모노그램과 숫자, 장식은 넣지 않습니다.</p>
+      </article>
+      <article>
+        <img src="img/jacket/wrist.webp" width="840" height="630" loading="lazy" alt="과잠 왼쪽 손목 시보리의 아이보리 모노그램 자수">
+        <h3>왼쪽 손목</h3>
+        <p>입은 사람의 왼쪽 손목 시보리에 아이보리 모노그램을 폭 1.5~2cm로 수놓습니다. 오른쪽 시보리와 소매는 비워 둡니다.</p>
+      </article>
+    </div>
+    <p class="note">손목 시보리는 양쪽 모두 줄 없는 네이비이고, 목과 밑단에는 삼선이 들어갑니다. 과잠 이미지는 콘셉트 시안입니다. 실제 제작에는 위의 모노그램 PNG를 쓰고, 자수용 데이터는 따로 만들어 선 굵기와 가독성을 확인해야 합니다.</p>
+  </div>
+  <ul class="colors">
+    <li><b>Seorim Navy</b><span>#142B49</span><span>대표색</span></li>
+    <li><b>Champagne Gold</b><span>#C7AB75</span><span>상징색</span></li>
+    <li><b>Academic Ivory</b><span>#F4EFE4</span><span>보조색</span></li>
+  </ul>
+</section>
+
+<a class="campus" href="map.html">
+  <img src="img/campus.webp" width="1600" height="720" loading="lazy" alt="">
+  <span><strong>캠퍼스 맵</strong>본관부터 정문까지 3D로 둘러보기</span>
+</a>
+</main>
+
+<footer>서림대학교는 가상의 대학입니다.</footer>
+
 <script src="campus-data.js"></script>
-<script src="emblem.js"></script>
-<script src="materials.js"></script>
-<script src="props.js"></script>
-<script src="buildings.js"></script>
-<script src="scene.js"></script>
-<script src="app.js"></script>
+<script src="intro.js"></script>
 </body>
 </html>

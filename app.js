@@ -63,6 +63,7 @@
 
   /* ---------- 3D ---------- */
   try { map = start(); } catch (e) { console.error(e); $("fail").hidden = false; document.querySelector(".tools").hidden = true; }
+  { const id = location.hash.slice(1); if (byId[id]) select(id, true); }          // map.html#arts 처럼 시설을 바로 연다
 
   function start() {
     const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
