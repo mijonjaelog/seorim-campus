@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>서림대학교 캠퍼스 맵</title>
+<meta name="description" content="서림대학교 캠퍼스를 3D로 둘러보고 시설별 학과와 정보를 확인하는 지도">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2324473c'/%3E%3Cpath d='M6 24V13h7V8h6v5h7v11z' fill='%23f1eee7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="labels"></div>
+
+<nav class="sign" aria-label="캠퍼스 시설">
+  <h1>서림대학교</h1><p>캠퍼스 맵</p>
+  <ol id="list"></ol>
+</nav>
+
+<aside id="info" aria-live="polite" aria-labelledby="info-name" hidden>
+  <header><span class="no" id="info-no"></span><h2 id="info-name"></h2><button id="close" type="button" aria-label="시설 정보 닫기">×</button></header>
+  <p class="summary" id="info-summary"></p>
+  <div id="info-body"></div>
+</aside>
+
+<div class="tools" role="toolbar" aria-label="지도 조작">
+  <button class="ic" id="left" type="button" aria-label="왼쪽으로 회전" title="왼쪽으로 회전"><svg viewBox="0 0 24 24"><path d="M4 5v5h5"/><path d="M5 10a8 8 0 1 1-1 5"/></svg></button>
+  <button class="ic" id="right" type="button" aria-label="오른쪽으로 회전" title="오른쪽으로 회전"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5"/><path d="M19 10a8 8 0 1 0 1 5"/></svg></button>
+  <button class="ic" id="in" type="button" aria-label="확대" title="확대"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="ic" id="out" type="button" aria-label="축소" title="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <hr>
+  <button id="pan" type="button" aria-pressed="false" title="켜면 끌어서 시점을 이동합니다">이동</button>
+  <button id="top" type="button" aria-pressed="false">탑뷰</button>
+  <button id="home" type="button" title="처음 시점으로">처음</button>
+  <hr>
+  <button id="fest" type="button" aria-pressed="false" title="서림제 기간의 광장과 운동장 보기">서림제</button>
+</div>
+<p id="fail" role="alert" hidden>이 브라우저에서 3D 지도를 표시하지 못했습니다. 시설 정보는 목록에서 볼 수 있습니다.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
+<script src="campus-data.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
