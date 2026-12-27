@@ -45,9 +45,9 @@ window.CampusMaterials = function () {
   }
 
   const tex = {
-    brick: canvas(bond([160, 84, 64], 34, "#a98f80", 5, 16, 2.4, true)),
-    brickDark: canvas(bond([136, 74, 60], 28, "#8f7a70", 5, 16, 2.4, true)),
-    stone: canvas((g, s) => { bond([214, 204, 186], 9, "#a89d8b", 2, 4, 2, true)(g, s); blotch(g, s, 26, 30, 110, ["120,108,90", "255,250,238"], 0.07); }),
+    brick: canvas(bond([132, 90, 75], 24, "#a08d82", 10, 32, 3, true), 1024),
+    brickDark: canvas(bond([114, 78, 66], 20, "#8c7b72", 10, 32, 3, true), 1024),
+    stone: canvas((g, s) => { bond([205, 200, 192], 8, "#8f887d", 3, 6, 3, false)(g, s); blotch(g, s, 40, 40, 200, ["120,112,100", "250,246,238"], 0.07); }, 1024),
     plaza: canvas(bond([186, 136, 112], 30, "#a28a7a", 8, 16, 2, true)),
     slab: canvas(bond([205, 193, 175], 20, "#a69b8b", 4, 8, 2, true)),
     walk: canvas(bond([190, 184, 173], 16, "#958f85", 8, 8, 2, false)),
@@ -97,10 +97,11 @@ window.CampusMaterials = function () {
           varying vec3 vWP; varying vec2 vPane; varying vec2 vQ;
           float hh_(vec2 p){ return fract(sin(dot(floor(p * 7.0), vec2(12.98, 78.23))) * 43758.5); }`)
         .replace("#include <map_fragment>", `#include <map_fragment>
-          float r_ = hh_(vPane), s_ = fract((vWP.x + vWP.z) * 0.13 + vWP.y * 0.09 + r_ * 0.3);
+          float r_ = hh_(vPane), a_ = (vWP.x + vWP.z) * 0.55;
+          float line_ = 0.42 + 0.10 * sin(a_) + 0.07 * sin(a_ * 2.7 + 1.0) + 0.04 * sin(a_ * 7.3) + (r_ - 0.5) * 0.12;
           diffuseColor.rgb *= 0.65 + r_ * 0.7;
-          diffuseColor.rgb += vec3(0.10, 0.15, 0.18) * smoothstep(0.42, 0.5, s_) * smoothstep(0.86, 0.78, s_);
-          if (r_ > 0.55) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.41, 0.37), 0.55 * step(1.0 - (r_ - 0.45), vQ.y));`)
+          diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.75, 0.85, 0.7), diffuseColor.rgb + vec3(0.09, 0.125, 0.15) * (0.5 + 0.7 * vQ.y), smoothstep(line_ - 0.05, line_ + 0.07, vQ.y));   // 비친 나무와 하늘
+          if (r_ > 0.72) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.41, 0.37), 0.55 * step(1.0 - (r_ - 0.5), vQ.y));`)
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
           float u_ = vWP.x + vWP.z, b_ = fract(sin(floor(u_ * 1.6) * 91.7) * 4375.5);
           totalEmissiveRadiance *= (0.35 + 0.5 * vQ.y + 0.9 * smoothstep(0.8, 0.84, vQ.y) * smoothstep(0.95, 0.9, vQ.y) * step(0.3, fract(u_ * 0.5))) * (vQ.y < 0.18 + b_ * 0.34 ? 0.35 : 1.0);`);
@@ -111,9 +112,9 @@ window.CampusMaterials = function () {
 
   /* [색, 질감, 질감 한 장의 크기(m), 거칠기, 큰 얼룩] */
   const W = 0xffffff, DEF = {
-    brick: [W, "brick", 4, 0.92], brickDark: [W, "brickDark", 4, 0.92],
-    stone: [0xddd2be, "stone", 5, 0.85], stoneLight: [0xeadfcc, "stone", 5, 0.8], granite: [0xc9c4bb, "stone", 3.2, 0.85],
-    roof: [0xdcd8cf, "roof", 14, 0.95, 0.35], roofGrey: [0xe4e6e4, "roof", 12, 0.95], roofGreen: [0x93c4a4, "roof", 12, 0.95],
+    brick: [W, "brick", 4.4, 0.92], brickDark: [W, "brickDark", 4.4, 0.92],
+    coping: [0xcfd1cf, "plain", 6, 0.5], concrete: [0xc3c3c1, "stone", 5, 0.9], stone: [0xd6cfc4, "stone", 5, 0.85], stoneLight: [0xe8e4dc, "stone", 5, 0.8], granite: [0xc9c4bb, "stone", 3.2, 0.85],
+    roof: [0xcccdcd, "roof", 14, 0.95, 0.35], roofGrey: [0xe4e6e4, "roof", 12, 0.95], roofGreen: [0x93c4a4, "roof", 12, 0.95],
     metal: [0xc4d0d6, "metal", 8, 0.38], unit: [0xb3b5b2, "metal", 3, 0.6],
     white: [0xffffff, "plain", 6, 0.8], black: [0x25272a, "plain", 6, 0.85], purple: [0x9079c0, "plain", 6, 0.85], pink: [0xeab9c4, "plain", 6, 0.85],
     wood: [0x94694a, "plain", 2, 0.85], hedge: [0x4d6d33, "grass", 3, 1],

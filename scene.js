@@ -134,175 +134,9 @@ window.buildCampus = function (scene) {
 
   /* ---------- 건물 ---------- */
   const labelY = {};
-  /* 벽면 배치 도우미. side: 0 앞 1 뒤 2 오른쪽 3 왼쪽 */
-  function wall(b, side) {
-    const [x, z] = b.pos, [w, d] = b.size, len = side < 2 ? w : d;
-    return {
-      len,
-      put(n, u, y, lu, h, out, depth) {   // out: 벽면에서 튀어나온 정도
-        const t = depth || 0.6, c = out - t / 2;
-        if (side === 0) B.box(n, x + u, y, z + d / 2 + c, lu, h, t);
-        else if (side === 1) B.box(n, x - u, y, z - d / 2 - c, lu, h, t);
-        else if (side === 2) B.box(n, x + w / 2 + c, y, z - u, t, h, lu);
-        else B.box(n, x - w / 2 - c, y, z + u, t, h, lu);
-      }
-    };
-  }
-  function windows(b, side, y0, o) {
-    const s = wall(b, side), H = b.size[2], fh = H / b.floors;
-    const edge = o.edge === undefined ? 1.6 : o.edge, n = Math.max(1, Math.round((s.len - edge * 2) / o.bay)), bw = (s.len - edge * 2) / n;
-    for (let f = 0; f < b.floors; f++) {
-      const wy = y0 + f * fh + fh * 0.24, wh = fh * 0.56;
-      for (let i = 0; i < n; i++) {
-        const u = -s.len / 2 + edge + bw * (i + 0.5);
-        if (o.skip && o.skip(u, f)) continue;
-        s.put("frame", u, wy, bw * 0.74, wh, 0.1);
-        s.put(rnd() < 0.16 ? "glassWarm" : "glass", u, wy + 0.15, bw * 0.74 - 0.35, wh - 0.3, 0.16);
-        s.put("frame", u, wy, 0.14, wh, 0.2); s.put("frame", u, wy + wh * 0.68, bw * 0.74, 0.1, 0.2);
-        if (!o.band) s.put("stoneLight", u, wy - 0.22, bw * 0.82, 0.22, 0.32);
-      }
-      if (o.band) s.put(o.band, 0, y0 + (f + 1) * fh - fh * 0.16, s.len + 0.5, fh * 0.16, 0.25);
-    }
-    if (o.pier) for (let i = 0; i <= n; i++) {
-      const u = -s.len / 2 + edge + bw * i;
-      if (!(o.skip && o.skip(u, 0))) s.put(o.pier, u, y0, bw * 0.16, H, 0.3);
-    }
-  }
-  function roof(b, y0, name) {
-    const [x, z] = b.pos, [w, d, h] = b.size, t = y0 + h;
-    B.box(name || "roof", x, t, z, w - 0.6, 0.3, d - 0.6);
-    [[0, d / 2 - 0.2, w + 0.6, 0.6], [0, -d / 2 + 0.2, w + 0.6, 0.6]].forEach(e => B.box("stoneLight", x + e[0], t, z + e[1], e[2], 1, e[3]));
-    [w / 2 - 0.2, -w / 2 + 0.2].forEach(e => B.box("stoneLight", x + e, t, z, 0.6, 1, d));
-  }
-  function units(b, y0, n) {
-    const [x, z] = b.pos, [w, d, h] = b.size;
-    if (Math.max(w, d) > 20) [[0, d / 2 - 1.2, w - 3, 0.07], [0, -d / 2 + 1.2, w - 3, 0.07], [w / 2 - 1.2, 0, 0.07, d - 3], [-w / 2 + 1.2, 0, 0.07, d - 3]].forEach(e => [1.3, 1.8].forEach(k => B.box("silver", x + e[0], y0 + h + k, z + e[1], e[2], 0.07, e[3])));
-    for (let i = 0; i < n * 2; i++) B.box("unit", x + (rnd() - 0.5) * (w - 6), y0 + h + 0.3, z + (rnd() - 0.5) * (d - 6), 0.5, 0.7 + rnd(), 0.5);
-    for (let i = 0; i < n; i++) {
-      const along = (i + 0.5) / n - 0.5, big = i % 3 === 0;
-      const ux = w > d ? along * w * 0.85 : (rnd() - 0.5) * w * 0.4, uz = w > d ? (rnd() - 0.5) * d * 0.4 : along * d * 0.85;
-      if (big) { B.box("frame", x + ux, y0 + h + 0.3, z + uz + 2.05, 1.1, 2, 0.5); B.box("stoneLight", x + ux, y0 + h + 2.9, z + uz, 5.9, 0.25, 4.9); }
-      else B.box("frame", x + ux, y0 + h + 1.55, z + uz, 1.7, 0.12, 1.4);
-      B.box(big ? "stone" : "unit", x + ux, y0 + h + 0.2, z + uz, big ? 5.5 : 2.4, big ? 2.8 : 1.4, big ? 4.5 : 2);
-    }
-  }
   const signs = [];
   const sign = (text, sub, x, y, z, w, h, rot, color) => signs.push({ text, sub, x, y, z, w, h, rot: rot || 0, color: color || "#23292b" });
-  /* 지붕선에 붙는 석재 간판 */
-  const nameplate = (b, w) => {
-    const [x, z] = b.pos, h = b.size[2], f = z + b.size[1] / 2;
-    B.box("stoneLight", x, h - 1.3, f + 0.3, w + 2, 3.1, 0.7);
-    sign(b.name, "", x, h + 0.25, f + 0.68, w, 2.5);
-  };
-  const body = (b, y0, name) => B.box(name, b.pos[0], y0, b.pos[1], b.size[0], b.size[2], b.size[1]);
-
-  { /* 01 본관: 단 위에 놓인 5층, 중앙 석재 정면부와 계단 */
-    const b = F.main, [x, z] = b.pos, [w, d, h] = b.size, y = 3, front = z + d / 2;
-    const tz1 = front + 8, tz0 = z - d / 2 - 3;
-    B.box("granite", x, 0, (tz0 + tz1) / 2, w + 5, y, tz1 - tz0);
-    B.box("paving", x, y, (tz0 + tz1) / 2, w + 4, 0.08, tz1 - tz0 - 1);
-    for (let i = 0; i < 9; i++) B.box("stoneLight", x, 0, tz1 + 0.45 + i * 0.9, 22, y - i * y / 9, 0.92);
-    [-11.6, 11.6].forEach(u => B.box("granite", x + u, 0, tz1 + 4, 1.1, 2.2, 8.4));
-    body(b, y, "brick");
-    B.box("stoneLight", x, y + h * 0.8, z, w + 0.1, h * 0.2, d + 0.1);
-    [-10, -3.4, 3.4, 10].forEach(u => { for (let i = 0; i < 9; i++) B.box("silver", x + u, y - i * y / 9, tz1 + 0.45 + i * 0.9, 0.07, 1, 0.07); });
-    const mid = u => Math.abs(u) < 12.5;
-    windows(b, 0, y, { bay: 4.2, band: "stoneLight", pier: "stoneLight", edge: 8, skip: mid });
-    windows(b, 1, y, { bay: 4.4, band: "stoneLight" });
-    [2, 3].forEach(s => windows(b, s, y, { bay: 4, band: "stoneLight" }));
-    /* 맨 위층 석재 띠와 양 끝 유리 코너 */
-    const f = wall(b, 0);
-    [-1, 1].forEach(s => { f.put("frame", s * (w / 2 - 4.2), y + 1, 5, h - 3, 0.35); for (let k = 0; k < 4; k++) f.put("glass", s * (w / 2 - 4.2), y + 1.3 + k * 4.2, 4.6, 3.8, 0.45); });
-    roof(b, y); units(b, y, 9);
-    /* 중앙부 */
-    B.box("stoneLight", x, y, front + 0.5, 24, h + 4, 7);
-    const ff = front + 4;
-    B.box("frame", x, y + 6.6, ff, 17, 11, 0.5);
-    for (let i = 0; i < 7; i++) for (let k = 0; k < 4; k++) B.box((i * 3 + k * 5) % 7 === 0 ? "glassWarm" : "glass", x - 7.2 + i * 2.4, y + 6.9 + k * 2.7, ff + 0.12, 2.15, 2.4, 0.5);
-    B.box("frame", x, y, ff, 17, 4.6, 0.5);
-    for (let i = 0; i < 6; i++) B.box("glassWarm", x - 6.9 + i * 2.76, y + 0.2, ff + 0.12, 2.4, 4.1, 0.5);
-    B.box("stoneLight", x, y + 4.9, ff + 1.8, 22, 1, 5);
-    [-9, 9].forEach(u => B.box("stoneLight", x + u, y, ff + 3.2, 1.1, 5, 1.1));
-    sign("서림대학교", "SEORIM COLLEGE", x, y + 20.8, ff + 0.08, 15, 4.4);
-    [-1, 1].forEach(s => { for (let i = 0; i < 6; i++) tree(x + s * (17 + i * 5.8), y, tz1 - 3 + (i % 2) * 0.8, 0.72); B.box("hedge", x + s * 31, y, tz1 - 1, 36, 0.7, 1.4);
-      for (let i = 0; i < 26; i++) { tree(x + s * (13.5 + i * 1.38), y + 0.4, tz1 - 1, 0.27, 3); tree(x + s * (13.5 + i * 1.38), 0.3, tz1 + 1.5, 0.3 + rnd() * 0.08, 3); } });
-    labelY.main = y + h + 7;
-  }
-  { /* 02 예술관: 벽돌 + 큰 유리창, 오른쪽 석재 모서리 */
-    const b = F.arts, [x, z] = b.pos, [w, d, h] = b.size;
-    body(b, 0, "brick");
-    B.box("stoneLight", x + w / 2 - 5.4, 0, z, 11.4, h + 0.1, d + 0.5);
-    const f = wall(b, 0);
-    [0.6, 6.7].forEach(y => {
-      f.put("stoneLight", -0.5, y - 0.5, 20.6, 5.6, 0.22);
-      f.put("frame", -0.5, y, 19.4, 4.6, 0.35);
-      for (let i = 0; i < 8; i++) f.put(i % 3 ? "glassWarm" : "glass", -0.5 - 8.4 + i * 2.4, y + 0.2, 2.15, 4.2, 0.45);
-      const r = wall(b, 2);
-      r.put("frame", 0, y, 17, 4.6, 0.45);
-      for (let i = 0; i < 7; i++) r.put(i % 3 === 1 ? "glassWarm" : "glass", -7.05 + i * 2.35, y + 0.2, 2.1, 4.2, 0.55);
-      f.put("frame", -17.4, y, 4.6, 4.6, 0.3); [-1.1, 1.1].forEach(u => f.put("glass", -17.4 + u, y + 0.2, 1.95, 4.2, 0.4));
-    });
-    [1, 3].forEach(s => windows(b, s, 0, { bay: 5, edge: 2 }));
-    roof(b, 0); units(b, 0, 6);
-    sign("예술관", "", x + w / 2 - 5.4, 9.9, z + d / 2 + 0.32, 8, 2.6);
-    labelY.arts = h + 5;
-  }
-  { /* 03 조리실습관: 석재 격자 4층 */
-    const b = F.culinary, [x, z] = b.pos, [w, d, h] = b.size;
-    body(b, 0, "stone");
-    [2, 3].forEach(s => windows(b, s, 0, { bay: 4.4, band: "stoneLight", pier: "stoneLight" }));
-    [0, 1].forEach(s => windows(b, s, 0, { bay: 6, band: "stoneLight", edge: 2.4 }));
-    B.box("brick", x + 0.1, 0, z - d / 2 + 3, w + 0.75, h - 0.2, 6.6);
-    roof(b, 0); units(b, 0, 6);
-    B.box("stoneLight", x - w / 2 - 1.6, 3.6, z, 3.6, 0.5, 9);
-    nameplate(b, 11);
-    labelY.culinary = h + 5;
-  }
-  { /* 04 공연·미디어관: 긴 벽돌동 */
-    const b = F.media, [x, z] = b.pos, [w, d, h] = b.size;
-    body(b, 0, "brick");
-    [0, 1, 2, 3].forEach(s => windows(b, s, 0, { bay: 4.2 }));
-    [0, 1, 2, 3].forEach(s => wall(b, s).put("stoneLight", 0, h - 1, wall(b, s).len + 0.5, 1, 0.25));
-    B.box("stoneLight", x + w / 2 + 1.4, 3.6, z + 6, 3.2, 0.5, 8);
-    roof(b, 0); units(b, 0, 7);
-    nameplate(b, 13);
-    labelY.media = h + 5;
-  }
-  { /* 05 학생회관: 1층 유리 식당 */
-    const b = F.union, [x, z] = b.pos, [w, d, h] = b.size;
-    body(b, 0, "stone");
-    [0, 1, 2, 3].forEach(s => windows(b, s, 0, { bay: 4.2, band: "brick" }));
-    B.box("stoneLight", x, 3.5, z + d / 2 + 1.5, 16, 0.5, 3.4);
-    roof(b, 0); units(b, 0, 5);
-    nameplate(b, 9);
-    labelY.union = h + 5;
-  }
-  { /* 06 도서관: 세로 기둥이 있는 석재 정면 */
-    const b = F.library, [x, z] = b.pos, [w, d, h] = b.size;
-    body(b, 0, "brickDark");
-    windows(b, 0, 0, { bay: 3.6, pier: "stoneLight", band: "stoneLight" });
-    [1, 2, 3].forEach(s => windows(b, s, 0, { bay: 4.4, band: "stoneLight" }));
-    roof(b, 0); units(b, 0, 4);
-    nameplate(b, 7.5);
-    labelY.library = h + 5;
-  }
-  { /* 07 체육관: 낮고 넓은 건물, 완만한 금속 지붕 */
-    const b = F.gym, [x, z] = b.pos, [w, d, h] = b.size;
-    body(b, 0, "brick");
-    [0, 1, 2, 3].forEach(s => { const q = wall(b, s); q.put("stoneLight", 0, 6.6, q.len + 0.4, h - 6.6, 0.2); q.put("frame", 0, 7.6, q.len - 5, 2.2, 0.3); q.put("glass", 0, 7.8, q.len - 5.6, 1.8, 0.38); });
-    B.box("frame", x, 0, z + d / 2, 9, 4, 0.8); B.box("glassWarm", x, 0.2, z + d / 2 + 0.1, 8.2, 3.5, 0.9);
-    const s = new T.Shape(); s.moveTo(-d / 2 - 1.2, 0); s.quadraticCurveTo(0, 5.4, d / 2 + 1.2, 0); s.lineTo(d / 2 + 1.2, -0.4); s.lineTo(-d / 2 - 1.2, -0.4);
-    const g = new T.ExtrudeGeometry(s, { depth: w + 2, bevelEnabled: false, curveSegments: 14 }); g.rotateY(Math.PI / 2);
-    const m = new T.Mesh(g, mat("metal")); m.position.set(x - w / 2 - 1, h + 0.4, z); m.castShadow = true; scene.add(m);
-    for (let i = 0; i < 9; i++) B.box("unit", x - w / 2 + 2 + i * (w - 4) / 8, h + 2.9, z, 0.18, 0.32, 1.4);
-    sign("체육관", "", x, 5.6, z + d / 2 + 0.5, 7, 1.9, 0, "#f3f1ec");
-    labelY.gym = h + 6;
-  }
-  D.annexes.forEach((b, i) => {
-    body(b, 0, i % 2 ? "brick" : "stone");
-    [0, 1, 2, 3].forEach(s => windows(b, s, 0, { bay: 4.2, band: "stoneLight" }));
-    roof(b, 0); units(b, 0, 2);
-  });
+  const { doors } = window.CampusBuildings({ scene, B, F, D, mat, rnd, tree, sign, labelY });
 
   { /* 08 운동장 */
     const [x, z] = F.field.pos, [w, d] = F.field.size;
@@ -398,7 +232,7 @@ window.buildCampus = function (scene) {
     const a = p.pts[i - 1], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(x - a[0] - k * dx, z - a[1] - k * dz) < p.w / 2 + 0.7;
   }));
-  props.trees(trees.filter(t => t[4] !== 3 || !onPath(t[0], t[2])));
+  props.trees(trees.filter(t => t[4] !== 3 || !(onPath(t[0], t[2]) || doors.some(q => Math.hypot(q[0] - t[0], q[1] - t[2]) < 3.8))));
 
   /* 건물이 바닥에 닿는 부분의 은은한 그늘 */
   blocks.forEach(b => {
@@ -406,7 +240,7 @@ window.buildCampus = function (scene) {
     const g = c.getContext("2d"), n = 14;
     for (let i = 0; i < n; i++) { const e = m * (1 - i / n) * 0.9; g.fillStyle = "rgba(20,24,18,.075)"; g.fillRect((m - e) * k, (m - e) * k, (w + e * 2) * k, (d + e * 2) * k); }
     const q = new T.Mesh(new T.PlaneGeometry(w + m * 2, d + m * 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
-    q.rotation.x = -Math.PI / 2; q.position.set(b.pos[0], b.id === "main" ? 3.12 : 0.2, b.pos[1]); scene.add(q);
+    q.rotation.x = -Math.PI / 2; q.position.set(b.pos[0], b.id === "main" ? 3.12 : 0.13, b.pos[1]); scene.add(q);
   });
 
   /* ---------- 사람과 자동차 ---------- */
@@ -421,7 +255,7 @@ window.buildCampus = function (scene) {
     const a = p.pts[i - 1], n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 13), dir = Math.atan2(b[0] - a[0], b[1] - a[1]);
     for (let k = 0; k < n; k++) { const t = (k + 0.2 + rnd() * 0.6) / n, s = (rnd() - 0.5) * p.w * 0.6; walkers.push([a[0] + (b[0] - a[0]) * t + Math.cos(dir) * s, 0.1, a[1] + (b[1] - a[1]) * t - Math.sin(dir) * s, dir + (rnd() < 0.5 ? 0 : Math.PI)]); }
   }));
-  [[-6, 2], [1, 5], [7, 3], [6.1, 3]].forEach(([u, i]) => walkers.push([u, 3 - i / 3 + 0.02, -13 + 0.45 + i * 0.9, u < 0 ? 0 : Math.PI]));
+  [[-6, 2], [1, 5], [7, 3], [6.1, 3]].forEach(([u, i]) => walkers.push([u, 3 - Math.floor((0.45 + i * 0.9) / 0.54) * 0.2 + 0.02, -13 + 0.45 + i * 0.9, u < 0 ? 0 : Math.PI]));
   for (let i = 12; i < R.length - 12; i += 11) { const a = off(i, i % 2 ? 7.9 : -7.7), t = Math.atan2(R[i + 1].x - R[i].x, R[i + 1].z - R[i].z); walkers.push([a[0], 0.05, a[1], t + (rnd() < 0.5 ? 0 : Math.PI)]); }
   for (let i = 0; i < 40; i++) crowd.push([F.field.pos[0] - 11 + rnd() * 22, 0.42, F.field.pos[1] + 0.5 + rnd() * 15, Math.PI]);
   props.people(scene, walkers);

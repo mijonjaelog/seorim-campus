@@ -41,7 +41,7 @@ window.CAMPUS = {
       depts: ["호텔조리학과", "호텔관광경영학과"],
       places: ["조리실", "식음료 실습실", "메뉴 개발 공간"],
       people: [["yijun", "전공 수업과 실습을 듣는 건물"]],
-      pos: [56, 20], size: [26, 44, 16], floors: 4
+      pos: [56, 20], size: [26, 44, 16], floors: 3
     },
     {
       id: "media", photo: "img/media.webp", no: "04", name: "공연·미디어관",
