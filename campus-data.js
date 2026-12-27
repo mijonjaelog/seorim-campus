@@ -20,7 +20,7 @@ window.CAMPUS = {
 
   facilities: [
     {
-      id: "main", no: "01", name: "본관",
+      id: "main", photo: "img/main.webp", no: "01", name: "본관",
       summary: "학사행정과 공통 교양 수업이 이루어지는 캠퍼스의 중심 건물.",
       depts: [], use: "학사행정, 공통 교양",
       places: ["학사행정 부서", "일반 강의실", "공통 교양 강의실"],
@@ -28,7 +28,7 @@ window.CAMPUS = {
       pos: [0, -30], size: [96, 18, 20], floors: 5
     },
     {
-      id: "arts", no: "02", name: "예술관",
+      id: "arts", photo: "img/arts.webp", no: "02", name: "예술관",
       summary: "모델·패션·뷰티 전공의 실습 건물.",
       depts: ["모델학과", "패션디자인학과", "뷰티미용학과"],
       places: ["모델학과 실습 공간", "패션디자인학과 실습 공간", "뷰티미용학과 실습 공간"],
@@ -36,7 +36,7 @@ window.CAMPUS = {
       pos: [-55, 24], size: [46, 20, 12], floors: 2
     },
     {
-      id: "culinary", no: "03", name: "조리실습관",
+      id: "culinary", photo: "img/culinary.webp", no: "03", name: "조리실습관",
       summary: "조리와 식음료 실습, 메뉴 개발이 이루어지는 건물.",
       depts: ["호텔조리학과", "호텔관광경영학과"],
       places: ["조리실", "식음료 실습실", "메뉴 개발 공간"],
@@ -44,7 +44,7 @@ window.CAMPUS = {
       pos: [56, 20], size: [26, 44, 16], floors: 4
     },
     {
-      id: "media", no: "04", name: "공연·미디어관",
+      id: "media", photo: "img/media.webp", no: "04", name: "공연·미디어관",
       summary: "공연 연습부터 녹음, 촬영까지 가능한 제작 공간.",
       depts: ["방송영상학과", "실용음악학과", "시각디자인학과"],
       places: ["공연 연습실", "녹음실", "촬영 스튜디오"],
@@ -68,7 +68,7 @@ window.CAMPUS = {
       pos: [-12, -66], size: [34, 18, 17], floors: 4
     },
     {
-      id: "gym", no: "07", name: "체육관",
+      id: "gym", photo: "img/gym.webp", no: "07", name: "체육관",
       summary: "체육대회와 동아리 활동, 실내 행사가 열리는 곳.",
       depts: [], use: "실내 체육 및 행사",
       places: ["실내 체육 공간", "실내 행사 공간"],
@@ -76,7 +76,7 @@ window.CAMPUS = {
       pos: [46, -67], size: [40, 24, 11], floors: 2
     },
     {
-      id: "field", no: "08", name: "운동장",
+      id: "field", photo: "img/field.webp", no: "08", name: "운동장",
       summary: "야외 체육 공간. 서림제 기간에는 메인 무대가 들어섭니다.",
       depts: [], use: "야외 체육 및 축제 메인 무대",
       places: ["축구장", "육상 트랙", "축제 메인 무대 (서림제 기간)"],
@@ -84,7 +84,7 @@ window.CAMPUS = {
       pos: [112, -48], size: [74, 46, 0]
     },
     {
-      id: "plaza", no: "09", name: "중앙광장",
+      id: "plaza", photo: "img/plaza.webp", no: "09", name: "중앙광장",
       summary: "학생들이 오가는 광장. 서림제 기간에는 학과 부스와 연합 주점 BACKSTAGE가 열립니다.",
       depts: [], use: "서림제 및 BACKSTAGE 운영 공간",
       places: ["학과 행사 공간", "축제 부스 (서림제 기간)", "BACKSTAGE (10.23~10.25, 15:00~22:30)"],
@@ -95,7 +95,7 @@ window.CAMPUS = {
       pos: [0, 24], size: [56, 56, 0]
     },
     {
-      id: "gate", no: "10", name: "정문",
+      id: "gate", photo: "img/gate.webp", no: "10", name: "정문",
       summary: "캠퍼스의 주 출입구. 길을 건너면 대학가로 이어집니다.",
       depts: [], use: "대학가 연결 및 주 출입구",
       places: ["주 출입구", "대학가 연결 보행로"],

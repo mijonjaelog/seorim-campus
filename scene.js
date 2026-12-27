@@ -8,17 +8,8 @@ window.buildCampus = function (scene) {
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-  /* ---------- 재질 ---------- */
-  const COLORS = {
-    brick: 0xa55a44, brickDark: 0x8f4a38, stone: 0xd9d1c1, stoneLight: 0xe8e2d5, granite: 0xb5afa4,
-    roof: 0xc3c1ba, metal: 0xc9d3d8, unit: 0xa9aaa6, frame: 0x2d3638, glass: 0x5f8390, glassWarm: 0xd9b877,
-    white: 0xf3f1ec, black: 0x1f2123, silver: 0xb9bec2, wood: 0x8b6646, purple: 0x8a78b0, pink: 0xe2b7c0,
-    hedge: 0x5d7d42, paving: 0xcabfae, asphalt: 0x62676a, sidewalk: 0xc6c0b5, yellow: 0xe3b23c, line: 0xf4f3ee,
-    house1: 0xb27a63, house2: 0xd8d2c5, house3: 0xe9e6de, house4: 0xbfb5a5, roofGreen: 0x7fa58c, roofGrey: 0xaeb0ad,
-    track: 0xb8593f, turf: 0x5c9a4c, turf2: 0x67a656
-  };
-  const mats = {};
-  const mat = n => mats[n] || (mats[n] = new T.MeshLambertMaterial({ color: COLORS[n] }));
+  const M = window.CampusMaterials(), mat = M.mat, props = window.CampusProps(scene, mat, rnd);
+  scene.add(M.dome);
 
   /* 상자는 재질별로 모아 InstancedMesh 하나로 그린다 */
   const unitBox = new T.BoxGeometry(1, 1, 1);
@@ -68,9 +59,8 @@ window.buildCampus = function (scene) {
     const v = [], ix = [];
     R.forEach((_, i) => { const a = off(i, d1), b = off(i, d2); v.push(a[0], y, a[1], b[0], y, b[1]); if (i) { const k = i * 2; ix.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals();
-    const material = mat(name).clone(); material.side = T.DoubleSide;
     const nrm = g.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, 1, 0);
-    const m = new T.Mesh(g, material); m.receiveShadow = true; scene.add(m);
+    const m = new T.Mesh(g, mat(name)); m.receiveShadow = true; scene.add(m);
   }
   const roadDist = (x, z) => { let m = 1e9; for (const p of R) m = Math.min(m, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(m); };
   const poly = R.map(p => [p.x, p.z]);
@@ -90,19 +80,21 @@ window.buildCampus = function (scene) {
     return (main + west) * smooth(-106, -150, z);
   };
   {
-    const ground = new T.Mesh(new T.CircleGeometry(900, 64), new T.MeshLambertMaterial({ color: 0xb9bbad }));
+    const ground = new T.Mesh(new T.CircleGeometry(900, 64), mat("ground"));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.3; ground.receiveShadow = true; scene.add(ground);
     const s = new T.Shape(); poly.forEach((p, i) => i ? s.lineTo(p[0], -p[1]) : s.moveTo(p[0], -p[1]));
-    const lawn = flat(s, "turf", 0); lawn.material = new T.MeshLambertMaterial({ color: 0x86a262 });
+    flat(s, "lawn", 0);
     const g = new T.PlaneGeometry(640, 250, 80, 40); g.rotateX(-Math.PI / 2); g.translate(20, 0, -228);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setY(i, hillY(p.getX(i), p.getZ(i)) - 0.15);
     g.computeVertexNormals();
-    const hill = new T.Mesh(g, new T.MeshLambertMaterial({ color: 0x5b7845 })); hill.receiveShadow = true; scene.add(hill);
+    const hill = new T.Mesh(g, mat("hill")); hill.receiveShadow = true; scene.add(hill);
   }
   ribbon(-11, 11, 0.02, "sidewalk");
   ribbon(-6.5, 6.5, 0.08, "asphalt");
   ribbon(-0.35, -0.1, 0.13, "yellow"); ribbon(0.1, 0.35, 0.13, "yellow");
+  ribbon(6.5, 6.95, 0.16, "granite"); ribbon(-6.95, -6.5, 0.16, "granite");
+  for (let i = 4; i < R.length - 4; i += 4) if (Math.abs(R[i].x) > 14 || R[i].z < 0) [-3.1, 3.1].forEach(d => { const a = off(i, d); B.box("line", a[0], 0.09, a[1], 2, 0.04, 0.16, -Math.atan2(R[i + 1].z - R[i - 1].z, R[i + 1].x - R[i - 1].x)); });
   ribbon(5.5, 5.75, 0.13, "line"); ribbon(-5.75, -5.5, 0.13, "line");
   /* 정문 앞 횡단보도 */
   for (let i = -5; i <= 5; i++) B.box("line", i * 1.3, 0.1, 84, 0.7, 0.06, 9);
@@ -120,7 +112,6 @@ window.buildCampus = function (scene) {
   });
   const [px, pz] = F.plaza.pos, pr = F.plaza.size[0] / 2;
   [["paving", pr], ["brickPave", pr - 2], ["paveLight", pr - 9], ["brickPave", pr - 10.2], ["paveLight", 10], ["brickPave", 9]].forEach(([n, r], i) => {
-    COLORS.brickPave = 0xbf9a83; COLORS.paveLight = 0xddd3c3;
     disc(px, pz, r, n, 0.12 + i * 0.03);
   });
   for (let i = 0; i < 12; i++) {
@@ -133,7 +124,8 @@ window.buildCampus = function (scene) {
   const tree = (x, y, z, s, kind) => trees.push([x, y, z, s, kind || 0]);
   function planter(x, z, r) {
     const wall = new T.Mesh(new T.CylinderGeometry(r, r, 0.8, 28), mat("granite")); wall.position.set(x, 0.5, z);
-    const bush = new T.Mesh(new T.CylinderGeometry(r - 0.4, r - 0.3, 0.7, 20), mat("hedge")); bush.position.set(x, 1, z);
+    const bush = new T.Mesh(new T.CylinderGeometry(r - 0.4, r - 0.3, 0.7, 20), mat("hedge")); bush.position.set(x, 0.75, z);
+    for (let i = 0; i < 9; i++) { const a = i * 0.785, q = i ? r * 0.6 : 0; tree(x + Math.cos(a) * q, 0.9, z + Math.sin(a) * q, 0.26 + rnd() * 0.08, 3); }
     [wall, bush].forEach(m => { m.castShadow = m.receiveShadow = true; scene.add(m); });
     tree(x, 0.8, z, 1.05);
   }
@@ -166,7 +158,8 @@ window.buildCampus = function (scene) {
         if (o.skip && o.skip(u, f)) continue;
         s.put("frame", u, wy, bw * 0.74, wh, 0.1);
         s.put(rnd() < 0.16 ? "glassWarm" : "glass", u, wy + 0.15, bw * 0.74 - 0.35, wh - 0.3, 0.16);
-        s.put("frame", u, wy, 0.14, wh, 0.2);
+        s.put("frame", u, wy, 0.14, wh, 0.2); s.put("frame", u, wy + wh * 0.68, bw * 0.74, 0.1, 0.2);
+        if (!o.band) s.put("stoneLight", u, wy - 0.22, bw * 0.82, 0.22, 0.32);
       }
       if (o.band) s.put(o.band, 0, y0 + (f + 1) * fh - fh * 0.16, s.len + 0.5, fh * 0.16, 0.25);
     }
@@ -183,9 +176,13 @@ window.buildCampus = function (scene) {
   }
   function units(b, y0, n) {
     const [x, z] = b.pos, [w, d, h] = b.size;
+    if (Math.max(w, d) > 20) [[0, d / 2 - 1.2, w - 3, 0.07], [0, -d / 2 + 1.2, w - 3, 0.07], [w / 2 - 1.2, 0, 0.07, d - 3], [-w / 2 + 1.2, 0, 0.07, d - 3]].forEach(e => [1.3, 1.8].forEach(k => B.box("silver", x + e[0], y0 + h + k, z + e[1], e[2], 0.07, e[3])));
+    for (let i = 0; i < n * 2; i++) B.box("unit", x + (rnd() - 0.5) * (w - 6), y0 + h + 0.3, z + (rnd() - 0.5) * (d - 6), 0.5, 0.7 + rnd(), 0.5);
     for (let i = 0; i < n; i++) {
       const along = (i + 0.5) / n - 0.5, big = i % 3 === 0;
       const ux = w > d ? along * w * 0.85 : (rnd() - 0.5) * w * 0.4, uz = w > d ? (rnd() - 0.5) * d * 0.4 : along * d * 0.85;
+      if (big) { B.box("frame", x + ux, y0 + h + 0.3, z + uz + 2.05, 1.1, 2, 0.5); B.box("stoneLight", x + ux, y0 + h + 2.9, z + uz, 5.9, 0.25, 4.9); }
+      else B.box("frame", x + ux, y0 + h + 1.55, z + uz, 1.7, 0.12, 1.4);
       B.box(big ? "stone" : "unit", x + ux, y0 + h + 0.2, z + uz, big ? 5.5 : 2.4, big ? 2.8 : 1.4, big ? 4.5 : 2);
     }
   }
@@ -207,6 +204,8 @@ window.buildCampus = function (scene) {
     for (let i = 0; i < 9; i++) B.box("stoneLight", x, 0, tz1 + 0.45 + i * 0.9, 22, y - i * y / 9, 0.92);
     [-11.6, 11.6].forEach(u => B.box("granite", x + u, 0, tz1 + 4, 1.1, 2.2, 8.4));
     body(b, y, "brick");
+    B.box("stoneLight", x, y + h * 0.8, z, w + 0.1, h * 0.2, d + 0.1);
+    [-10, -3.4, 3.4, 10].forEach(u => { for (let i = 0; i < 9; i++) B.box("silver", x + u, y - i * y / 9, tz1 + 0.45 + i * 0.9, 0.07, 1, 0.07); });
     const mid = u => Math.abs(u) < 12.5;
     windows(b, 0, y, { bay: 4.2, band: "stoneLight", pier: "stoneLight", edge: 8, skip: mid });
     windows(b, 1, y, { bay: 4.4, band: "stoneLight" });
@@ -225,7 +224,8 @@ window.buildCampus = function (scene) {
     B.box("stoneLight", x, y + 4.9, ff + 1.8, 22, 1, 5);
     [-9, 9].forEach(u => B.box("stoneLight", x + u, y, ff + 3.2, 1.1, 5, 1.1));
     sign("서림대학교", "SEORIM COLLEGE", x, y + 20.8, ff + 0.08, 15, 4.4);
-    [-1, 1].forEach(s => { for (let i = 0; i < 6; i++) tree(x + s * (17 + i * 5.8), y, tz1 - 3 + (i % 2) * 0.8, 0.72); B.box("hedge", x + s * 31, y, tz1 - 1, 36, 0.9, 1.6); });
+    [-1, 1].forEach(s => { for (let i = 0; i < 6; i++) tree(x + s * (17 + i * 5.8), y, tz1 - 3 + (i % 2) * 0.8, 0.72); B.box("hedge", x + s * 31, y, tz1 - 1, 36, 0.7, 1.4);
+      for (let i = 0; i < 26; i++) { tree(x + s * (13.5 + i * 1.38), y + 0.4, tz1 - 1, 0.27, 3); tree(x + s * (13.5 + i * 1.38), 0.3, tz1 + 1.5, 0.3 + rnd() * 0.08, 3); } });
     labelY.main = y + h + 7;
   }
   { /* 02 예술관: 벽돌 + 큰 유리창, 오른쪽 석재 모서리 */
@@ -382,35 +382,64 @@ window.buildCampus = function (scene) {
   for (let i = 0; i < 2600; i++) {
     const x = -230 + rnd() * 500, z = -112 - rnd() * 170, h = hillY(x, z);
     if (h < 0.6 || roadDist(x, z) < 12) continue;
-    tree(x, h - 1.5, z, 0.85 + rnd() * 0.5, 2);
+    tree(x, h - 1.2, z, 0.85 + rnd() * 0.5, 2);
   }
 
-  const dummy = new T.Object3D();
-  const near = trees.filter(t => t[4] < 2);
-  const trunk = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.34, 3.4, 6), mat("wood"), near.length);
-  near.forEach((t, i) => { dummy.position.set(t[0], t[1] + 1.7 * t[3], t[2]); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(t[3]); dummy.updateMatrix(); trunk.setMatrixAt(i, dummy.matrix); });
-  const blobs = [];
-  trees.forEach((t, k) => {
-    const s = t[3], hue = rnd(), n = t[4] === 2 ? 1 : 3;
-    for (let i = 0; i < n; i++) {
-      const a = rnd() * 6.28, r = n === 1 ? 3.6 : [2.5, 2.05, 1.75][i], o = i ? 1.15 : 0;
-      blobs.push({ x: t[0] + Math.cos(a) * o * s, y: t[1] + (n === 1 ? 3.6 : [4.5, 5.6, 4.1][i]) * s, z: t[2] + Math.sin(a) * o * s, r: r * s, hue, kind: t[4], v: rnd() });
-    }
+  /* 건물 둘레 관목 */
+  blocks.forEach(b => {
+    const [x, z] = b.pos, [w, d] = b.size; if (b.id === "main") return;
+    for (let u = -w / 2 + 1; u < w / 2; u += 1.7) [1, -1].forEach(s => { if (Math.abs(u) > 5.5 && rnd() < 0.8) tree(x + u, 0.3, z + s * (d / 2 + 1.5), 0.28 + rnd() * 0.12, 3); });
+    for (let v = -d / 2 + 1; v < d / 2; v += 1.7) [1, -1].forEach(s => { if (Math.abs(v) > 5.5 && rnd() < 0.7) tree(x + s * (w / 2 + 1.5), 0.3, z + v, 0.28 + rnd() * 0.12, 3); });
   });
-  const leaf = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), blobs.length);
-  blobs.forEach((b, i) => { dummy.position.set(b.x, b.y, b.z); dummy.rotation.set(b.v * 6, b.hue * 6, 0); dummy.scale.set(b.r, b.r * 0.92, b.r); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix); });
-  [trunk, leaf].forEach(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); });
-  const GREEN = [0x6f9a3c, 0x7da544, 0x5f8b39, 0x88ad4c], AUTUMN = [0xe0a82e, 0xc8452f, 0xd9762f, 0xe6bb42, 0x9f3a2c], HILL = [0x4d7436, 0x587f3b, 0x456a33], HILL_A = [0x8a5a31, 0x5f7238, 0xa8682f, 0x6a6a35];
-  const col = new T.Color();
-  function paint(autumn) {
-    blobs.forEach((b, i) => {
-      const set = b.kind === 2 ? (autumn ? HILL_A : HILL) : autumn ? AUTUMN : GREEN;
-      col.set(set[Math.floor(b.hue * set.length)]).multiplyScalar(0.88 + b.v * 0.24);
-      leaf.setColorAt(i, col);
-    });
-    leaf.instanceColor.needsUpdate = true;
+  /* 담장 안쪽 관목 */
+  for (let i = 3; i < R.length - 3; i++) { const a = off(i, 13); if (!(Math.abs(a[0]) < 16 && a[1] > 0) && rnd() < 0.75) tree(a[0], 0.3, a[1], 0.34 + rnd() * 0.16, 3); }
+  const onPath = (x, z) => D.paths.some(p => p.pts.some((b, i) => {
+    if (!i) return false;
+    const a = p.pts[i - 1], dx = b[0] - a[0], dz = b[1] - a[1], k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - a[0] - k * dx, z - a[1] - k * dz) < p.w / 2 + 0.7;
+  }));
+  props.trees(trees.filter(t => t[4] !== 3 || !onPath(t[0], t[2])));
+
+  /* 건물이 바닥에 닿는 부분의 은은한 그늘 */
+  blocks.forEach(b => {
+    const [w, d] = b.size, m = 5, k = 256 / (Math.max(w, d) + m * 2), c = document.createElement("canvas"); c.width = (w + m * 2) * k; c.height = (d + m * 2) * k;
+    const g = c.getContext("2d"), n = 14;
+    for (let i = 0; i < n; i++) { const e = m * (1 - i / n) * 0.9; g.fillStyle = "rgba(20,24,18,.075)"; g.fillRect((m - e) * k, (m - e) * k, (w + e * 2) * k, (d + e * 2) * k); }
+    const q = new T.Mesh(new T.PlaneGeometry(w + m * 2, d + m * 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
+    q.rotation.x = -Math.PI / 2; q.position.set(b.pos[0], b.id === "main" ? 3.12 : 0.2, b.pos[1]); scene.add(q);
+  });
+
+  /* ---------- 사람과 자동차 ---------- */
+  const walkers = [], crowd = [];
+  const onPlaza = (list, n) => { for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.283, r = 4.5 + rnd() * 10.5, dir = rnd() * 6.283, x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
+    list.push([x, 0.28, z, dir]); if (rnd() < 0.5) list.push([x + 0.8 * Math.cos(dir), 0.28, z - 0.8 * Math.sin(dir), dir]);
+  } };
+  onPlaza(walkers, 11); onPlaza(crowd, 34);
+  D.paths.forEach(p => p.pts.forEach((b, i) => {
+    if (!i) return;
+    const a = p.pts[i - 1], n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 13), dir = Math.atan2(b[0] - a[0], b[1] - a[1]);
+    for (let k = 0; k < n; k++) { const t = (k + 0.2 + rnd() * 0.6) / n, s = (rnd() - 0.5) * p.w * 0.6; walkers.push([a[0] + (b[0] - a[0]) * t + Math.cos(dir) * s, 0.1, a[1] + (b[1] - a[1]) * t - Math.sin(dir) * s, dir + (rnd() < 0.5 ? 0 : Math.PI)]); }
+  }));
+  [[-6, 2], [1, 5], [7, 3], [6.1, 3]].forEach(([u, i]) => walkers.push([u, 3 - i / 3 + 0.02, -13 + 0.45 + i * 0.9, u < 0 ? 0 : Math.PI]));
+  for (let i = 12; i < R.length - 12; i += 11) { const a = off(i, i % 2 ? 7.9 : -7.7), t = Math.atan2(R[i + 1].x - R[i].x, R[i + 1].z - R[i].z); walkers.push([a[0], 0.05, a[1], t + (rnd() < 0.5 ? 0 : Math.PI)]); }
+  for (let i = 0; i < 40; i++) crowd.push([F.field.pos[0] - 11 + rnd() * 22, 0.42, F.field.pos[1] + 0.5 + rnd() * 15, Math.PI]);
+  props.people(scene, walkers);
+  const cars = [];
+  for (let i = 10; i < R.length - 8; i += 13 + Math.floor(rnd() * 9)) {
+    if (Math.abs(R[i].x) < 13 && R[i].z > 0) continue;
+    const s = rnd() < 0.5 ? 1 : -1, a = off(i, s * 1.75), t = -Math.atan2(R[i + 1].z - R[i - 1].z, R[i + 1].x - R[i - 1].x); cars.push([a[0], a[1], t + (s > 0 ? Math.PI : 0)]);
   }
-  paint(false);
+  props.cars(cars);
+
+  /* 멀리 보이는 아파트 단지 */
+  for (let i = 0; i < 130; i++) {
+    const a = rnd() * 6.283, r = 340 + rnd() * 260, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.9;
+    if (z < -100 && Math.abs(x - 20) < 330) continue;
+    const h = 22 + rnd() * 38, w = 14 + rnd() * 14, rot = rnd() * 0.6;
+    B.box(rnd() < 0.6 ? "house3" : "house2", x, 0, z, w, h, 10, rot);
+    for (let y = 3; y < h - 2; y += 3.4) B.box("glass", x, y, z, w * 0.9, 1.3, 10.3, rot);
+  }
 
   /* ---------- 주변 대학가 ---------- */
   for (let gx = -19; gx <= 20; gx++) for (let gz = -9; gz <= 14; gz++) {
@@ -426,8 +455,8 @@ window.buildCampus = function (scene) {
   /* ---------- 벤치·가로등 ---------- */
   for (let i = 0; i < 10; i++) {
     const a = (i + 0.5) / 10 * Math.PI * 2, x = px + Math.cos(a) * (pr - 1.4), z = pz + Math.sin(a) * (pr - 1.4);
-    if (Math.abs(x) < 12 && z > pz) continue;
-    B.box("frame", x, 0, z, 0.22, 5, 0.22); B.box("glassWarm", x, 5, z, 0.7, 0.9, 0.7);
+    if (Math.abs(x) < 12) continue;
+    B.box("frame", x, 0, z, 0.22, 5, 0.22); B.box("lamp", x, 5, z, 0.55, 0.8, 0.55); B.box("frame", x, 5.8, z, 0.85, 0.14, 0.85);
     const b = a + 0.2, bx = px + Math.cos(b) * (pr - 1.6), bz = pz + Math.sin(b) * (pr - 1.6);
     B.box("wood", bx, 0.5, bz, 0.8, 0.18, 2.8, -b); B.box("frame", bx, 0, bz, 0.5, 0.5, 2.2, -b);
   }
@@ -455,6 +484,7 @@ window.buildCampus = function (scene) {
     f.box("metal", bx + 2.9, 0.2, bz + 2.6, 0.14, 2.4, 1.3);
     [[-7, -3.4], [-7, 0], [-7, 3.4]].forEach(p => { f.box("wood", bx + p[0], 1, bz + p[1], 1.5, 0.14, 1.5); f.box("frame", bx + p[0], 0.2, bz + p[1], 0.2, 0.8, 0.2); });
     f.box("black", bx - 3.6, 3.4, bz, 0.3, 1.9, 11.4); f.box("black", bx, 3.4, bz + 5.6, 7.2, 1.9, 0.3);
+    props.people(fest, crowd);
     /* 운동장 메인 무대 */
     const [fx, fz] = F.field.pos;
     f.box("black", fx, 0.4, fz - 9, 22, 1.4, 9); f.box("black", fx, 1.8, fz - 13, 20, 8, 0.5); f.box("purple", fx, 3, fz - 12.6, 14, 5.4, 0.3);
@@ -505,6 +535,7 @@ window.buildCampus = function (scene) {
       signs.forEach(s => textPlane(s, scene));
       fest.userData.sign.forEach(a => textPlane({ text: a[0], sub: a[1], x: a[2], y: a[3], z: a[4], w: a[5], h: a[6], rot: a[7], color: "#ffffff" }, fest));
     },
-    setFestival(on) { fest.visible = on; paint(on); }
+    sky: M.setSky, dome: M.dome,
+    setFestival(on) { fest.visible = on; props.paint(on); }
   };
 };

@@ -20,6 +20,7 @@
   function items(list) { const u = el("ul"); list.forEach(t => u.append(el("li", "", t))); return u; }
   function showInfo(f) {
     $("info-no").textContent = f.no; $("info-name").textContent = f.name; $("info-summary").textContent = f.summary;
+    const img = $("info-photo"); img.hidden = !f.photo; if (f.photo) { img.src = f.photo; img.alt = f.name + " 전경"; } else img.removeAttribute("src");
     const people = f.people.map(([id, role]) => {
       const c = D.characters[id], d = el("div", "person");
       d.append(el("strong", "", c.name), el("em", "", c.dept), el("div", "", role), el("div", "rel", c.note)); return d;
@@ -48,22 +49,28 @@
     const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
     T.ColorManagement.legacyMode = false;
     const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     const canvas = renderer.domElement; $("stage").append(canvas);
     canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", "서림대학교 캠퍼스 3D 지도. 시설 정보는 시설 목록에서도 열 수 있습니다.");
 
-    const scene = new T.Scene(), sky = new T.Color(0xcfe0e8);
-    scene.background = sky; scene.fog = new T.Fog(sky, 380, 800);
-    const camera = new T.PerspectiveCamera(36, 1, 2, 1500);
-    const hemi = new T.HemisphereLight(0xe6f0f7, 0x9a9078, 0.62), sun = new T.DirectionalLight(0xfff0d8, 0.82);
+    const scene = new T.Scene(); scene.fog = new T.Fog(0xd3e4ee, 330, 900);
+    const camera = new T.PerspectiveCamera(36, 1, 3, 2400);
+    const hemi = new T.HemisphereLight(0xdcebf7, 0x7c7a5a, 0.3), sun = new T.DirectionalLight(0xffeccd, 1.75);
     sun.position.set(-130, 190, 130); sun.target.position.set(5, 0, -20); sun.castShadow = true;
-    sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.35;
+    sun.shadow.mapSize.setScalar(Math.min(innerWidth, innerHeight) > 600 ? 4096 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.35;
     Object.assign(sun.shadow.camera, { left: -210, right: 210, top: 170, bottom: -170, near: 10, far: 560 });
     scene.add(hemi, sun, sun.target);
 
     const campus = window.buildCampus(scene);
+    /* 하늘을 유리창과 재질에 비추기 */
+    const pmrem = new T.PMREMGenerator(renderer), skyScene = new T.Scene(); let env = null;
+    function setSky(name) {
+      scene.fog.color.copy(campus.sky(name)); skyScene.add(campus.dome);
+      const next = pmrem.fromScene(skyScene, 0, 1, 2000); scene.add(campus.dome); scene.environment = next.texture; if (env) env.dispose(); env = next;
+    }
+    setSky("day");
     const shadows = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
     let dirty = true; shadows();
     const fonts = document.fonts ? Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"', "서림대학교 예술관"), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
@@ -119,7 +126,7 @@
     $("home").onclick = () => { top = pan = false; modes(); go(home()); };
     $("fest").onclick = () => {
       const on = $("fest").getAttribute("aria-pressed") !== "true"; $("fest").setAttribute("aria-pressed", String(on));
-      campus.setFestival(on); sun.color.set(on ? 0xffd9a8 : 0xfff0d8); sky.set(on ? 0xecdccb : 0xcfe0e8); scene.fog.color.copy(sky); shadows();
+      campus.setFestival(on); sun.color.set(on ? 0xffd2a0 : 0xfff0d6); setSky(on ? "dusk" : "day"); shadows();
     };
 
     /* ---------- 이름표 ---------- */
@@ -185,15 +192,22 @@
 
     resize(); modes(); place(home());
     canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); $("fail").hidden = false; });
-    canvas.addEventListener("webglcontextrestored", () => { $("fail").hidden = true; shadows(); });
+    canvas.addEventListener("webglcontextrestored", () => { $("fail").hidden = true; setSky($("fest").getAttribute("aria-pressed") === "true" ? "dusk" : "day"); shadows(); });
 
     const lim = (n, a, b) => Math.min(b, Math.max(a, n));
+    /* 느린 기기에서는 해상도를 단계적으로 낮춘다 */
+    let lastDraw = 0, slow = 0;
+    function adapt(t) {
+      const dt = t - lastDraw; lastDraw = t; if (dt > 250) return;      // 쉬었다가 다시 그린 경우
+      slow = Math.max(0, slow + (dt > 40 ? 1 : -1));
+      const ratio = renderer.getPixelRatio(); if (slow > 15 && ratio > 0.8) { slow = 0; renderer.setPixelRatio(Math.max(0.8, ratio * 0.75)); resize(); }
+    }
     renderer.setAnimationLoop(t => {
       if (tween) stepTween(t); else controls.update();
       const g = controls.target, cx = lim(g.x, -150, 160) - g.x, cz = lim(g.z, -130, 100) - g.z;
       if (cx || cz) { g.x += cx; g.z += cz; camera.position.x += cx; camera.position.z += cz; dirty = true; }
       if (!dirty) return;                                  // 움직임이 없으면 다시 그리지 않는다
-      dirty = false; camera.updateMatrixWorld(); renderer.render(scene, camera); placeLabels();
+      dirty = false; adapt(t); camera.updateMatrixWorld(); renderer.render(scene, camera); placeLabels();
     });
 
     return {
