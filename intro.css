@@ -74,38 +74,25 @@ nav .logo img { width: 116px; }
 .layers figure { position: relative; }
 .layers figure img + img { position: absolute; inset: 0; opacity: .2; }
 .layers .mean { margin: 4px 0 10px; color: #e4cb98; font-weight: 500; }
-.layers a { display: inline-block; margin-top: 10px; font-size: 15px; padding: 6px 0; }
 
 .flag { position: relative; }
 .flag img { width: 100%; height: min(66.7vw, 92vh); object-fit: cover; object-position: 50% 42%; }
 .flag figcaption { position: absolute; left: 0; bottom: 0; padding: 8px 18px 8px var(--side); background: var(--navy); color: var(--ivory); font-size: 15px; }
 
 /* 학과 */
-.dept, .rule { padding: clamp(60px, 8vw, 112px) var(--side) 0; }
+.dept { padding: clamp(60px, 8vw, 112px) var(--side); }
 .view { display: grid; grid-template-columns: 2.1fr 1fr; margin-top: 34px; scroll-margin-top: 76px; }
 .view > img { align-self: center; width: 100%; }
 .card { background: var(--navy); color: var(--ivory); padding: 26px 28px 24px; display: flex; flex-direction: column; justify-content: center; }
 .card > img { width: min(100%, 250px); margin: 0 auto 14px; }
 #v-en { color: var(--gold); font-size: 15px; line-height: 1.45; }
 #v-place { margin-top: 12px; font-size: 16px; }
-.get { font-size: 16px; }
-.get a { margin-left: 8px; }
 .marks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 20px; }
 .marks button { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; padding: 12px 6px 14px; border: 0; border-radius: 4px; background: #e8e0cf; color: var(--navy); font-size: 15px; line-height: 1.35; cursor: pointer; }
 .marks img { width: min(100%, 104px); margin-bottom: 6px; }
 .marks button:hover { background: #dccfb2; }
 .marks button[aria-pressed="true"] { background: var(--navy); color: var(--ivory); }
 .marks button:focus-visible { outline-color: #8a6c33; }
-
-.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 32px; }
-.parts img { width: 100%; border-radius: 4px; }
-.parts h3 { margin: 18px 0 6px; }
-.note { margin: 34px 0 0; max-width: 46em; color: var(--ink-2); font-size: 16px; }
-.colors { display: grid; grid-template-columns: 2fr 1fr 1fr; margin: clamp(48px, 6vw, 84px) calc(var(--side) * -1) 0; }
-.colors li { display: flex; flex-direction: column; justify-content: flex-end; min-height: 190px; padding: 22px var(--side); line-height: 1.5; background: var(--navy); color: var(--ivory); }
-.colors li + li { background: var(--gold); color: var(--navy); padding-inline: 24px; }
-.colors li + li + li { background: var(--ivory); border-top: 1px solid #d9cfba; }
-.colors b { font: 500 21px/1.4 var(--serif); }
 
 .campus { position: relative; display: block; color: var(--ivory); text-decoration: none; background: var(--navy); overflow: hidden; }
 .campus img { width: 100%; height: clamp(320px, 45vw, 680px); object-fit: cover; }
@@ -130,10 +117,7 @@ footer { padding: 20px var(--side); background: var(--navy); color: #c9d0d9; fon
   .layers { padding-top: 48px; }
   .view { grid-template-columns: 1fr; }
   .card { display: grid; grid-template-columns: 112px 1fr; column-gap: 18px; padding: 18px; align-content: start; }
-  .card > img { grid-row: 1 / 6; margin: 0; }
-  .parts { grid-template-columns: 1fr; }
-  .colors { grid-template-columns: 1fr; }
-  .colors li, .colors li + li { min-height: 116px; padding-inline: var(--side); }
+  .card > img { grid-row: 1 / 5; margin: 0; }
 }
 @media (max-width: 380px) { nav .logo { display: none; } nav { justify-content: space-between; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stack, .stack img { transition: none; } }

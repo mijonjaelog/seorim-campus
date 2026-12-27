@@ -49,7 +49,7 @@ window.buildCampus = function (scene) {
 
   /* ---------- 도로 ---------- */
   const curve = new T.CatmullRomCurve3(D.road.map(p => new T.Vector3(p[0], 0, p[1])), false, "centripetal");
-  const R = curve.getSpacedPoints(240);
+  const R = curve.getSpacedPoints(360);
   const N = R.map((p, i) => {
     const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)];
     return new T.Vector3(b.z - a.z, 0, -(b.x - a.x)).normalize();   // 캠퍼스 안쪽 방향
@@ -77,7 +77,7 @@ window.buildCampus = function (scene) {
   const hillY = (x, z) => {
     const main = 50 * Math.exp(-(((x - 45) / 105) ** 2) - (((z + 205) / 58) ** 2));
     const west = 24 * Math.exp(-(((x + 95) / 80) ** 2) - (((z + 215) / 50) ** 2));
-    return (main + west) * smooth(-106, -150, z);
+    return (main + west) * smooth(-128, -168, z);
   };
   {
     const ground = new T.Mesh(new T.CircleGeometry(900, 64), mat("ground"));
@@ -148,28 +148,34 @@ window.buildCampus = function (scene) {
   const { doors } = window.CampusBuildings({ scene, B, F, D, mat, rnd, tree, sign, crest, labelY });
 
   { /* 08 운동장 */
-    const [x, z] = F.field.pos, [w, d] = F.field.size;
+    /* 긴 쪽이 남북이면 (u, v)를 바꿔 그린다 */
+    const [x, z] = F.field.pos, [w, d] = F.field.size, tall = d > w, len = Math.max(w, d), wid = Math.min(w, d);
     const pill = (hw, hr) => {
       const s = new T.Shape(), k = hw - hr;
       s.moveTo(-k, -hr); s.lineTo(k, -hr); s.absarc(k, 0, hr, -Math.PI / 2, Math.PI / 2); s.lineTo(-k, hr); s.absarc(-k, 0, hr, Math.PI / 2, Math.PI * 1.5); return s;
     };
-    const lay = (hw, hr, n, y) => flat(pill(hw, hr), n, y).position.set(x, y, z);
-    lay(w / 2 + 1.5, d / 2 + 1.5, "granite", 0.06);
+    const lay = (hw, hr, n, y) => { const m = flat(pill(hw, hr), n, y); m.position.set(x, y, z); if (tall) m.rotation.y = Math.PI / 2; };
+    const put = (n, u, y, v, a, h, b) => tall ? B.box(n, x + v, y, z + u, b, h, a) : B.box(n, x + u, y, z + v, a, h, b);
+    lay(len / 2 + 1.5, wid / 2 + 1.5, "granite", 0.06);
     let y = 0.1;
-    for (let i = 0; i <= 4; i++) { lay(w / 2 - i * 1.35, d / 2 - i * 1.35, "line", y); lay(w / 2 - i * 1.35 - 0.14, d / 2 - i * 1.35 - 0.14, "track", y + 0.025); y += 0.05; }
-    lay(w / 2 - 6.9, d / 2 - 6.9, "turf", y);
-    const L = 46, W = 27;
-    for (let i = 0; i < 8; i += 2) B.box("turf2", x - L / 2 + (i + 0.5) * L / 8, y, z, L / 8, 0.03, W);
-    const ln = (u, v, a, b2) => B.box("line", x + u, y + 0.02, z + v, a, 0.04, b2);
+    for (let i = 0; i <= 4; i++) { lay(len / 2 - i * 1.35, wid / 2 - i * 1.35, "line", y); lay(len / 2 - i * 1.35 - 0.14, wid / 2 - i * 1.35 - 0.14, "track", y + 0.025); y += 0.05; }
+    lay(len / 2 - 6.9, wid / 2 - 6.9, "turf", y);
+    const L = len - 28, W = wid - 19, box = W * 0.56;
+    for (let i = 0; i < 8; i += 2) put("turf2", -L / 2 + (i + 0.5) * L / 8, y, 0, L / 8, 0.03, W);
+    const ln = (u, v, a, b2) => put("line", u, y + 0.02, v, a, 0.04, b2);
     ln(0, W / 2, L, 0.22); ln(0, -W / 2, L, 0.22); ln(L / 2, 0, 0.22, W); ln(-L / 2, 0, 0.22, W); ln(0, 0, 0.22, W);
     disc(x, z, 4.6, "line", y + 0.07, 4.38);
     [-1, 1].forEach(s => {
-      ln(s * (L / 2 - 6), 0, 0.22, 15); ln(s * (L / 2 - 3), 7.5, 6, 0.22); ln(s * (L / 2 - 3), -7.5, 6, 0.22);
-      [-2.6, 2.6].forEach(v => B.box("white", x + s * (L / 2 + 0.2), y, z + v, 0.2, 2, 0.2)); B.box("white", x + s * (L / 2 + 0.2), y + 2, z, 0.2, 0.2, 5.4);
+      ln(s * (L / 2 - 6), 0, 0.22, box); ln(s * (L / 2 - 3), box / 2, 6, 0.22); ln(s * (L / 2 - 3), -box / 2, 6, 0.22);
+      [-2.6, 2.6].forEach(v => put("white", s * (L / 2 + 0.2), y, v, 0.2, 2, 0.2)); put("white", s * (L / 2 + 0.2), y + 2, 0, 0.2, 0.2, 5.4);
     });
-    /* 뒤편 안전망 기둥 */
-    for (let i = 0; i < 9; i++) B.box("unit", x - 24 + i * 6, 0, z - d / 2 - 3, 0.25, 8, 0.25);
-    [2.6, 5.2, 7.8].forEach(h => B.box("unit", x, h, z - d / 2 - 3, 48, 0.1, 0.1));
+    /* 북쪽 안전망 */
+    for (let i = 0; i < 8; i++) B.box("unit", x - w / 2 + 1 + i * (w - 2) / 7, 0, z - d / 2 - 2.6, 0.25, 6, 0.25);
+    [2, 4, 5.9].forEach(h => B.box("unit", x, h, z - d / 2 - 2.6, w - 2, 0.1, 0.1));
+    /* 작은 구장 */
+    { const [cx, cz] = D.court.pos, [cw, cd] = D.court.size, q = (u, v, a, b) => B.box("line", cx + u, 0.17, cz + v, a, 0.04, b);
+      B.box("granite", cx, 0, cz, cw + 1.4, 0.1, cd + 1.4); B.box("turf2", cx, 0.02, cz, cw, 0.14, cd);
+      [-1, 1].forEach(s => { q(0, s * (cd / 2 - 0.5), cw - 1, 0.16); q(s * (cw / 2 - 0.5), 0, 0.16, cd - 1); q(s * (cw / 2 - 3.5), 0, 0.16, 4.5); [-1, 1].forEach(t => q(s * (cw / 2 - 2), t * 2.25, 3, 0.16)); }); q(0, 0, 0.16, cd - 1); disc(cx, cz, 1.7, "line", 0.22, 1.54); }
     labelY.field = 5; labelY.plaza = 11;
   }
 
@@ -208,8 +214,10 @@ window.buildCampus = function (scene) {
     if (Math.hypot(x - px, z - pz) < pr + m) return false;
     const [fx, fz] = F.field.pos, [fw, fd] = F.field.size;
     if (Math.abs(x - fx) < fw / 2 + m + 1 && Math.abs(z - fz) < fd / 2 + m + 1) return false;
+    { const [cx, cz] = D.court.pos, [cw, cd] = D.court.size; if (Math.abs(x - cx) < cw / 2 + m && Math.abs(z - cz) < cd / 2 + m) return false; }
     if (Math.abs(x) < 52 + m && z > -44 - m && z < -13 + m) return false;
     if (Math.abs(x) < 13 && z < 0 && z > -14) return false;
+    for (const b of blocks) if (b.no && Math.abs(x - b.pos[0]) < b.size[0] / 2 + 2 && z > b.pos[1] && z < b.pos[1] + b.size[1] / 2 + 12) return false;   // 건물 앞면을 가리지 않는다
     for (const b of blocks) if (Math.abs(x - b.pos[0]) < b.size[0] / 2 + m && Math.abs(z - b.pos[1]) < b.size[1] / 2 + m) return false;
     for (const p of D.paths) for (let i = 1; i < p.pts.length; i++) {
       const [ax, az] = p.pts[i - 1], [bx, bz] = p.pts[i], l = (bx - ax) ** 2 + (bz - az) ** 2;
@@ -218,8 +226,8 @@ window.buildCampus = function (scene) {
     }
     return true;
   }
-  for (let i = 0, n = 0; i < 6000 && n < 230; i++) {
-    const x = -160 + rnd() * 330, z = -112 + rnd() * 190;
+  for (let i = 0, n = 0; i < 8000 && n < 185; i++) {
+    const x = -116 + rnd() * 237, z = -112 + rnd() * 190;
     if (!free(x, z, 3.2) || trees.some(t => t[0] - x < 5 && x - t[0] < 5 && (t[0] - x) ** 2 + (t[2] - z) ** 2 < 25)) continue;
     tree(x, 0, z, 0.8 + rnd() * 0.45); n++;
   }
@@ -267,7 +275,7 @@ window.buildCampus = function (scene) {
   }));
   [[-6, 2], [1, 5], [7, 3], [6.1, 3]].forEach(([u, i]) => walkers.push([u, 3 - Math.floor((0.45 + i * 0.9) / 0.54) * 0.2 + 0.02, -13 + 0.45 + i * 0.9, u < 0 ? 0 : Math.PI]));
   for (let i = 12; i < R.length - 12; i += 11) { const a = off(i, i % 2 ? 7.9 : -7.7), t = Math.atan2(R[i + 1].x - R[i].x, R[i + 1].z - R[i].z); walkers.push([a[0], 0.05, a[1], t + (rnd() < 0.5 ? 0 : Math.PI)]); }
-  for (let i = 0; i < 40; i++) crowd.push([F.field.pos[0] - 11 + rnd() * 22, 0.42, F.field.pos[1] + 0.5 + rnd() * 15, Math.PI]);
+  for (let i = 0; i < 40; i++) crowd.push([F.field.pos[0] - 11 + rnd() * 22, 0.42, F.field.pos[1] - 9.5 + rnd() * 15, Math.PI]);
   props.people(scene, walkers);
   const cars = [];
   for (let i = 10; i < R.length - 8; i += 13 + Math.floor(rnd() * 9)) {
@@ -331,7 +339,7 @@ window.buildCampus = function (scene) {
     f.box("black", bx - 3.6, 3.4, bz, 0.3, 1.9, 11.4); f.box("black", bx, 3.4, bz + 5.6, 7.2, 1.9, 0.3);
     props.people(fest, crowd);
     /* 운동장 메인 무대 */
-    const [fx, fz] = F.field.pos;
+    const fx = F.field.pos[0], fz = F.field.pos[1] - 10;
     f.box("black", fx, 0.4, fz - 9, 22, 1.4, 9); f.box("black", fx, 1.8, fz - 13, 20, 8, 0.5); f.box("purple", fx, 3, fz - 12.6, 14, 5.4, 0.3);
     [-10.6, 10.6].forEach(u => { [-13, -5].forEach(v => f.box("silver", fx + u, 0.4, fz + v, 0.6, 10.4, 0.6)); f.box("frame", fx + u * 1.22, 0.4, fz - 6, 1.8, 6, 1.8); });
     f.box("silver", fx, 10.6, fz - 9, 22.5, 0.6, 9);

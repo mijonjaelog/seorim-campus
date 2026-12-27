@@ -19,10 +19,8 @@
     const fig = el("figure", {}, el("img", { src, ...size, alt: `교표에서 ${s.name}만 나눈 그림` }));
     if (s.layer !== "shield") fig.append(el("img", { src: "img/symbol/shield-line.png", ...size, alt: "" }));
     const a = el("article", {}, fig, el("div", {},
-      el("h3", { textContent: s.name }), el("p", { className: "mean", textContent: s.text }), el("p", { textContent: s.about }),
-      el("a", { href: src, download: `서림대학교_교표_${s.name}.png`, textContent: `${s.name} PNG 받기` })));
+      el("h3", { textContent: s.name }), el("p", { className: "mean", textContent: s.text }), el("p", { textContent: s.about })));
     a.onpointerenter = () => light(s.layer); a.onpointerleave = () => light(null);
-    a.addEventListener("focusin", () => light(s.layer)); a.addEventListener("focusout", () => light(null));
     $("layers").append(a);
   }
 
@@ -41,7 +39,6 @@
     $("v-mark").src = png(d, "ivory"); $("v-mark").alt = `${d.mark} 모노그램`;
     $("v-name").textContent = d.name; $("v-en").textContent = en;
     $("v-place").replaceChildren(...(place ? [el("a", { href: `map.html#${place.id}`, textContent: `${place.name} 지도에서 보기` })] : []));
-    $("v-ivory").href = png(d, "ivory"); $("v-navy").href = png(d, "navy");
     for (const x of buttons) { const on = x.d === d; x.b.setAttribute("aria-pressed", on); x.mark.src = png(x.d, on ? "ivory" : "navy"); }
     if (move && $("view").getBoundingClientRect().top < 0) $("view").scrollIntoView();
   }

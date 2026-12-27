@@ -51,7 +51,6 @@ button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
   background: var(--navy); color: var(--ivory); border-radius: 8px; padding: 16px 10px 10px;
 }
 .brand { display: flex; align-items: center; gap: 12px; margin: 0 10px 14px; }
-.brand button { flex: none; line-height: 0; border-radius: 4px; }
 .brand .shield { display: block; width: 52px; height: auto; flex: none; }
 .brand h1 { margin: 0; line-height: 0; }
 .brand .mark { width: 132px; height: auto; }
@@ -66,8 +65,6 @@ button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 .sign li button:hover { background: var(--navy-2); }
 .sign li button[aria-current="true"] { background: var(--ivory); color: var(--ink); font-weight: 600; }
 .sign li button[aria-current="true"] i { color: var(--gold-ink); }
-.sign li i svg { display: block; width: 17px; height: 17px; margin: 4px 0; fill: currentColor; }
-.sign li.about { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(199 171 117 / .5); }
 
 /* 시설 정보 */
 .panel {
@@ -92,19 +89,6 @@ button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 #info .person div { font-size: 14px; }
 #info .person .rel { color: var(--ink-2); }
 
-/* 교표의 상징 */
-#crest { padding-top: 0; }
-#crest header { position: relative; margin: 0 -22px; padding: 24px 22px 18px; background: var(--navy); color: var(--ivory); text-align: center; }
-#crest header .shield { display: block; width: 128px; height: auto; margin: 0 auto 16px; }
-#crest header .mark { width: 210px; height: auto; }
-#crest header p { margin: 8px 0 0; font: 500 16px/1.4 "Noto Serif KR", "Batang", "AppleMyungjo", serif; }
-#crest .close { position: absolute; right: 10px; top: 8px; margin: 0; color: var(--ivory); }
-#crest .close:hover { background: var(--navy-2); } #crest .close:focus-visible { outline-color: var(--gold); }
-#crest h2 { margin: 18px 0 6px; font-size: 20px; line-height: 1.4; }
-#crest li { display: flex; align-items: center; gap: 14px; padding: 7px 0; }
-#crest .part { flex: none; width: 58px; height: 58px; border-radius: 6px; background: var(--navy) url(img/emblem.webp) no-repeat center; }
-#crest strong { display: block; font-size: 16px; line-height: 1.4; }
-#crest li div { line-height: 1.5; }
 
 /* 조작 버튼 */
 .tools {
@@ -139,7 +123,6 @@ button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
   .tools hr { margin: 6px 1px; }
   .panel { left: 8px; right: 8px; top: auto; bottom: 74px; width: auto; max-height: 42%; padding: 14px 18px 16px; }
   #info-photo { width: calc(100% + 36px); margin: -14px -18px 12px; aspect-ratio: 4; object-fit: cover; }
-  #crest { padding-top: 0; } #crest header { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 16px; margin: 0 -18px; padding: 14px 18px; } #crest header .shield { width: 62px; margin: 0; grid-row: span 2; } #crest header .mark { width: 150px; align-self: end; } #crest header p { margin: 4px 0 0; align-self: start; font-size: 14px; } #crest h2 { margin-top: 12px; font-size: 18px; }
   #info h2 { font-size: 21px; } #info .no { font-size: 24px; }
 }
 @media (max-width: 400px) {

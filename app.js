@@ -15,25 +15,6 @@
     li.append(b); $("list").append(li); rows[f.id] = b;
   });
 
-  /* ---------- 교표의 상징 ---------- */
-  const about = el("button"); about.type = "button"; about.setAttribute("aria-current", "false");
-  {
-    const li = el("li", "about"), star = el("i"); star.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>';
-    about.append(star, el("span", "", "교표의 상징")); about.onclick = $("brand-crest").onclick = () => showCrest($("crest").hidden); li.append(about); $("list").append(li);
-    $("crest-hanja").textContent = D.identity.hanja;
-    D.identity.symbols.forEach(s => {
-      const row = el("li"), part = el("span", "part"), text = el("div"), k = s.crop && 58 / s.crop[2];
-      part.style.backgroundSize = k ? 512 * k + "px" : "auto 88%"; if (k) part.style.backgroundPosition = `${-s.crop[0] * k}px ${-s.crop[1] * k}px`;
-      text.append(el("strong", "", s.name), s.text); row.append(part, text); $("crest-list").append(row);
-    });
-  }
-  function showCrest(on) {
-    if (on && selected) select(null);
-    $("crest").hidden = !on; $("crest").scrollTop = 0; about.setAttribute("aria-current", String(on));
-    if (map) map.resize();
-  }
-  $("crest-close").onclick = () => { showCrest(false); about.focus({ preventScroll: true }); };
-
   /* ---------- 시설 정보 ---------- */
   function section(title, nodes) { const s = el("section"); s.append(el("h3", "", title), ...nodes); return s; }
   function items(list) { const u = el("ul"); list.forEach(t => u.append(el("li", "", t))); return u; }
@@ -52,14 +33,14 @@
     $("info").hidden = false; $("info").scrollTop = 0;
   }
   function select(id, fly) {
-    selected = id; if (id) showCrest(false);
+    selected = id;
     for (const k in rows) rows[k].setAttribute("aria-current", String(k === id));
     if (id) { showInfo(byId[id]); const r = rows[id], ol = $("list"); if (ol.scrollWidth > ol.clientWidth) ol.scrollLeft = r.offsetLeft - ol.clientWidth / 2 + r.offsetWidth / 2; }
     else $("info").hidden = true;
     if (map) map.onSelect(id, fly);
   }
   $("close").onclick = () => { const r = rows[selected]; select(null); if (r) r.focus({ preventScroll: true }); };
-  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (selected) select(null); else if (!$("crest").hidden) $("crest-close").click(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && selected) select(null); });
 
   /* ---------- 3D ---------- */
   try { map = start(); } catch (e) { console.error(e); $("fail").hidden = false; document.querySelector(".tools").hidden = true; }
@@ -107,7 +88,7 @@
     const small = () => matchMedia("(max-width: 760px), (max-height: 520px)").matches;
     const fit = () => Math.max(1, 1.5 / camera.aspect);           // 세로 화면이면 더 멀리
     const home = () => ({ target: V(2, 0, -8), r: Math.min(400, 242 * fit()), phi: 1.15, theta: 0 });
-    const topView = () => ({ target: V(4, 0, -12), r: Math.min(410, 330 * Math.max(1, 1.35 / camera.aspect)), phi: 0, theta: 0 });
+    const topView = () => ({ target: V(2, 0, -14), r: Math.min(410, 352 * Math.max(1, 1.35 / camera.aspect)), phi: 0, theta: 0 });
     const now = () => { const s = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); return { target: controls.target.clone(), r: s.radius, phi: s.phi, theta: s.theta }; };
     function place(v) {
       controls.target.copy(v.target);
@@ -204,7 +185,7 @@
     function resize() {
       const w = innerWidth, h = innerHeight; camera.aspect = w / h;
       /* 안내판과 정보창 크기만큼 지도를 밀어 가려지지 않게 한다 */
-      const open = selected || !$("crest").hidden, dy = small() ? (open ? h * 0.14 : -h * 0.03) : 24, dx = small() ? 0 : open ? 54 : -98;
+      const open = selected, dy = small() ? (open ? h * 0.14 : -h * 0.03) : 24, dx = small() ? 0 : open ? 54 : -98;
       camera.setViewOffset(w, h, dx, dy, w, h);
       renderer.setSize(w, h, false); labels.forEach(l => { l.w = 0; }); dirty = true;
     }
