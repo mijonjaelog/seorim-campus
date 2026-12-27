@@ -116,6 +116,7 @@ window.CampusMaterials = function () {
     coping: [0xcfd1cf, "plain", 6, 0.5], concrete: [0xc3c3c1, "stone", 5, 0.9], stone: [0xd6cfc4, "stone", 5, 0.85], stoneLight: [0xe8e4dc, "stone", 5, 0.8], granite: [0xc9c4bb, "stone", 3.2, 0.85],
     roof: [0xcccdcd, "roof", 14, 0.95, 0.35], roofGrey: [0xe4e6e4, "roof", 12, 0.95], roofGreen: [0x93c4a4, "roof", 12, 0.95],
     metal: [0xc4d0d6, "metal", 8, 0.38], unit: [0xb3b5b2, "metal", 3, 0.6],
+    navy: [0x142b49, "plain", 6, 0.75], gold: [0xc7ab75, "plain", 6, 0.6], goldDark: [0xa58a56, "plain", 6, 0.6], blind: [0xb9c9b4, "plain", 3, 0.8],
     white: [0xffffff, "plain", 6, 0.8], black: [0x25272a, "plain", 6, 0.85], purple: [0x9079c0, "plain", 6, 0.85], pink: [0xeab9c4, "plain", 6, 0.85],
     wood: [0x94694a, "plain", 2, 0.85], hedge: [0x4d6d33, "grass", 3, 1],
     paving: [0xe6dccb, "slab", 5, 0.9, 0.3], paveLight: [0xfff6e6, "slab", 5, 0.88, 0.2], brickPave: [W, "plaza", 4, 0.92, 0.35],
@@ -129,6 +130,7 @@ window.CampusMaterials = function () {
     if (cache[name]) return cache[name];
     if (name === "glass") return (cache[name] = windowed(new T.MeshStandardMaterial({ color: 0x2b3c44, roughness: 0.1, metalness: 0.35, envMapIntensity: 0.9 }), false));
     if (name === "glassWarm") return (cache[name] = windowed(new T.MeshStandardMaterial({ color: 0x3a3228, roughness: 0.14, metalness: 0.25, emissive: 0xffbe70, emissiveIntensity: 0.62, envMapIntensity: 0.7 }), true));
+    if (name === "skylight") return (cache[name] = new T.MeshStandardMaterial({ color: 0x6f95ad, roughness: 0.08, metalness: 0.55, envMapIntensity: 1.1 }));
     if (name === "lamp") return (cache[name] = new T.MeshStandardMaterial({ color: 0xffe9c0, emissive: 0xffd58a, emissiveIntensity: 0.7 }));
     if (name === "silver") return (cache[name] = new T.MeshStandardMaterial({ color: 0xc4c9cc, roughness: 0.3, metalness: 0.8 }));
     if (name === "frame") return (cache[name] = new T.MeshStandardMaterial({ color: 0x30383a, roughness: 0.55, metalness: 0.3 }));

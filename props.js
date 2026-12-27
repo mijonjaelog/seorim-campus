@@ -53,9 +53,9 @@ window.CampusProps = function (scene, mat, rnd) {
   };
   const leafDepth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: leafTex.alpha, map: leafTex.map, alphaTest: 0.4, side: T.DoubleSide });
 
-  const GREEN = [0x86a94a, 0x76a043, 0x94b455, 0x6a9440], AUTUMN = [0xf0b429, 0xc93a26, 0xe07a2c, 0xf3c63f, 0xa8322a], HILL = [0x648a42, 0x72964a, 0x587d3c], HILL_A = [0xb9702f, 0x7c8a45, 0xcf7f33, 0x8b8442, 0x9c4c2c], BUSH = [0x6d9142, 0x5f853c, 0x7f9f4c], BUSH_A = [0x8c9a44, 0xb5452f, 0x7d8f42, 0xc9772f];
+  const GREEN = [0x86a94a, 0x76a043, 0x94b455, 0x6a9440], AUTUMN = [0xf0b429, 0xc93a26, 0xe07a2c, 0xf3c63f, 0xa8322a], HILL = [0x648a42, 0x72964a, 0x587d3c], HILL_A = [0xb9702f, 0x7c8a45, 0xcf7f33, 0x8b8442, 0x9c4c2c], GINKGO = [0x9fb04a, 0xa9b851, 0x93a844], GINKGO_A = [0xf2bd2e, 0xeab22a, 0xf6ca45], BUSH = [0x6d9142, 0x5f853c, 0x7f9f4c], BUSH_A = [0x8c9a44, 0xb5452f, 0x7d8f42, 0xc9772f];
   const layers = [];
-  /* list: [x, y, z, 크기, 종류(0 교내 1 가로수 2 산 3 관목)] */
+  /* list: [x, y, z, 크기, 종류(0 교내 1 가로수 2 산 3 관목 4 은행나무)] */
   function trees(list) {
     const L = [
       [[0, 4.6, 0, 1.95], [1.25, 4.0, 0.5, 1.35], [-1.1, 4.2, -0.6, 1.4], [0.2, 5.9, -0.3, 1.35], [-0.3, 3.9, 1.2, 1.15]],
@@ -70,8 +70,8 @@ window.CampusProps = function (scene, mat, rnd) {
       if (!items.length) return;
       const m = new T.InstancedMesh(g, leafMat, items.length); m.customDepthMaterial = leafDepth;
       const seeds = items.map((t, i) => {
-        const bush = t[4] === 3, s = t[3];
-        dummy.position.set(t[0], t[1] - (bush ? 2.6 * s : 0), t[2]); dummy.rotation.set(0, rnd() * 6.283, 0); dummy.scale.set(s * (0.92 + rnd() * 0.16), s, s * (0.92 + rnd() * 0.16)); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
+        const bush = t[4] === 3, s = t[3], tall = t[4] === 4 ? 1.12 : 1, wide = t[4] === 4 ? 0.88 : 1;
+        dummy.position.set(t[0], t[1] - (bush ? 2.6 * s : 0), t[2]); dummy.rotation.set(0, rnd() * 6.283, 0); dummy.scale.set(s * wide * (0.92 + rnd() * 0.16), s * tall, s * wide * (0.92 + rnd() * 0.16)); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
         return [rnd(), rnd(), t[4]];
       });
       m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); layers.push([m, seeds]);
@@ -90,7 +90,7 @@ window.CampusProps = function (scene, mat, rnd) {
   function paint(autumn) {
     layers.forEach(([m, seeds]) => {
       seeds.forEach(([h, v, kind], i) => {
-        const set = kind === 2 ? (autumn ? HILL_A : HILL) : kind === 3 ? (autumn ? BUSH_A : BUSH) : autumn ? AUTUMN : GREEN;
+        const set = kind === 2 ? (autumn ? HILL_A : HILL) : kind === 3 ? (autumn ? BUSH_A : BUSH) : kind === 4 ? (autumn ? GINKGO_A : GINKGO) : autumn ? AUTUMN : GREEN;
         m.setColorAt(i, col.set(set[Math.floor(h * set.length)]).multiplyScalar(0.92 + v * 0.3));
       });
       m.instanceColor.needsUpdate = true;

@@ -3,8 +3,20 @@
  *
  * 좌표: x = 오른쪽(+), z = 정문 쪽(+). 중앙광장 앞이 원점 부근입니다.
  * size: [가로(x), 깊이(z), 높이]   floors: 층수
+ * view: 앞이 다른 건물에 가려진 시설을 선택했을 때의 시점 (theta 좌우, phi 위아래, r 거리)
  */
 window.CAMPUS = {
+  /* 교표의 상징. crop: 휘장 그림(512px 너비)에서 보여 줄 부분 [왼쪽, 위, 크기] */
+  identity: {
+    name: "서림대학교", hanja: "西林大學校", en: "SEORIM COLLEGE",
+    symbols: [
+      { name: "은행나무", text: "배움과 성장, 함께 이루는 숲.", crop: [22, 212, 236] },
+      { name: "나침반별", text: "각자의 꿈과 나아갈 방향.", crop: [152, 106, 206] },
+      { name: "방패", text: "학문의 가치와 신뢰.", crop: null },
+      { name: "지평선", text: "새로운 가능성과 미래.", crop: [146, 408, 216] }
+    ]
+  },
+
   characters: {
     yijun: {
       name: "류이준",
@@ -52,20 +64,22 @@ window.CAMPUS = {
       pos: [-73, -22], size: [24, 50, 16], floors: 4
     },
     {
-      id: "union", no: "05", name: "학생회관",
+      id: "union", photo: "img/union.webp", no: "05", name: "학생회관",
       summary: "학생 자치와 동아리, 식사가 모이는 생활 공간.",
       depts: [], use: "학생회, 동아리실, 학생식당",
       places: ["학생회실", "동아리실", "학생식당", "편의시설"],
       people: [],
-      pos: [-62, -72], size: [36, 18, 12], floors: 3
+      pos: [-62, -72], size: [36, 18, 12], floors: 3,
+      view: { theta: 0.35, phi: 0.92, r: 72 }
     },
     {
-      id: "library", no: "06", name: "도서관",
+      id: "library", photo: "img/library.webp", no: "06", name: "도서관",
       summary: "시험공부와 과제, 조별 활동을 위한 학습 공간.",
       depts: [], use: "열람실, 학습 공간",
       places: ["열람실", "학습 공간"],
       people: [],
-      pos: [-12, -66], size: [34, 18, 17], floors: 4
+      pos: [-12, -66], size: [34, 18, 12], floors: 2,
+      view: { theta: 0.65, phi: 0.77, r: 72 }
     },
     {
       id: "gym", photo: "img/gym.webp", no: "07", name: "체육관",

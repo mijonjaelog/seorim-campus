@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>서림대학교 캠퍼스 맵</title>
 <meta name="description" content="서림대학교 캠퍼스를 3D로 둘러보고 시설별 학과와 정보를 확인하는 지도">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2324473c'/%3E%3Cpath d='M6 24V13h7V8h6v5h7v11z' fill='%23f1eee7'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="theme-color" content="#142b49">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,15 +17,29 @@
 <div id="labels"></div>
 
 <nav class="sign" aria-label="캠퍼스 시설">
-  <h1>서림대학교</h1><p>캠퍼스 맵</p>
+  <div class="brand">
+    <button id="brand-crest" type="button" aria-label="교표의 상징 보기" title="교표의 상징 보기"><img class="shield" src="img/emblem.webp" width="512" height="645" alt=""></button>
+    <div><h1><img class="mark" src="img/wordmark.webp" width="452" height="124" alt="서림대학교 Seorim College"></h1><p>캠퍼스 맵</p></div>
+  </div>
   <ol id="list"></ol>
 </nav>
 
-<aside id="info" aria-live="polite" aria-labelledby="info-name" hidden>
+<aside id="info" class="panel" aria-live="polite" aria-labelledby="info-name" hidden>
   <img id="info-photo" width="680" height="340" alt="" hidden>
-  <header><span class="no" id="info-no"></span><h2 id="info-name"></h2><button id="close" type="button" aria-label="시설 정보 닫기">×</button></header>
+  <header><span class="no" id="info-no"></span><h2 id="info-name"></h2><button id="close" class="close" type="button" aria-label="시설 정보 닫기">×</button></header>
   <p class="summary" id="info-summary"></p>
   <div id="info-body"></div>
+</aside>
+
+<aside id="crest" class="panel" aria-labelledby="crest-title" hidden>
+  <header>
+    <img class="shield" src="img/emblem.webp" width="512" height="645" alt="서림대학교 휘장">
+    <img class="mark" src="img/wordmark.webp" width="452" height="124" alt="서림대학교 Seorim College">
+    <p id="crest-hanja" lang="zh-Hant"></p>
+    <button id="crest-close" class="close" type="button" aria-label="교표의 상징 닫기">×</button>
+  </header>
+  <h2 id="crest-title">교표의 상징</h2>
+  <ul id="crest-list"></ul>
 </aside>
 
 <div class="tools" role="toolbar" aria-label="지도 조작">
@@ -44,6 +59,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" integrity="sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script src="campus-data.js"></script>
+<script src="emblem.js"></script>
 <script src="materials.js"></script>
 <script src="props.js"></script>
 <script src="buildings.js"></script>

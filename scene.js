@@ -119,6 +119,14 @@ window.buildCampus = function (scene) {
     B.box("paveLight", px + Math.cos(a) * r, 0.1, pz + Math.sin(a) * r, 6.6, 0.12, 0.7, -a);
   }
 
+  /* 광장 바닥의 나침반별 */
+  for (const [r, n, w, y] of [[5.6, 4, 0.52, 0.3], [8.4, 0, 0.42, 0.33]]) ["gold", "goldDark"].forEach((name, side) => {
+    const v = [];
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + n * Math.PI / 16, b = a + (side ? w : -w), t = [[0, 0], [Math.cos(b) * 3.7, Math.sin(b) * 3.7], [Math.cos(a) * r, Math.sin(a) * r]]; if (!side) t.reverse(); t.forEach(p => v.push(p[0], 0, p[1])); }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals();
+    const m = new T.Mesh(g, mat(name)); m.position.set(px, y, pz); m.receiveShadow = true; scene.add(m);
+  });
+
   /* ---------- 수목 ---------- */
   const trees = [];   // [x, y, z, scale, kind]
   const tree = (x, y, z, s, kind) => trees.push([x, y, z, s, kind || 0]);
@@ -127,16 +135,17 @@ window.buildCampus = function (scene) {
     const bush = new T.Mesh(new T.CylinderGeometry(r - 0.4, r - 0.3, 0.7, 20), mat("hedge")); bush.position.set(x, 0.75, z);
     for (let i = 0; i < 9; i++) { const a = i * 0.785, q = i ? r * 0.6 : 0; tree(x + Math.cos(a) * q, 0.9, z + Math.sin(a) * q, 0.26 + rnd() * 0.08, 3); }
     [wall, bush].forEach(m => { m.castShadow = m.receiveShadow = true; scene.add(m); });
-    tree(x, 0.8, z, 1.05);
+    tree(x, 0.8, z, 1.05, 4);
   }
   planter(px, pz, 3.2);
   [[-14, -12], [14, -12], [-17, 9], [17, 9]].forEach(p => planter(px + p[0], pz + p[1], 2.5));
 
   /* ---------- 건물 ---------- */
   const labelY = {};
-  const signs = [];
-  const sign = (text, sub, x, y, z, w, h, rot, color) => signs.push({ text, sub, x, y, z, w, h, rot: rot || 0, color: color || "#23292b" });
-  const { doors } = window.CampusBuildings({ scene, B, F, D, mat, rnd, tree, sign, labelY });
+  const signs = [], crests = [];                       // 글자 간판과 휘장
+  const crest = (x, y, z, h, rot) => crests.push([x, y, z, h, rot || 0]);
+  const sign = (text, sub, x, y, z, w, h, rot, color) => signs.push({ text, sub, x, y, z, w, h, rot: rot || 0, color: color || "#142b49" });
+  const { doors } = window.CampusBuildings({ scene, B, F, D, mat, rnd, tree, sign, crest, labelY });
 
   { /* 08 운동장 */
     const [x, z] = F.field.pos, [w, d] = F.field.size;
@@ -173,7 +182,7 @@ window.buildCampus = function (scene) {
       for (let i = 0; i < 7; i++) B.box("frame", x + s * (9.6 + i * 0.4), 0.3, z, 0.12, 2.6, 0.12);
       [0.4, 2.7].forEach(h => B.box("frame", x + s * 10.8, h, z, 3.2, 0.16, 0.16));
     });
-    sign("서림대학교", "", x - 8, 2.8, z + 1.26, 2.1, 0.9);
+    sign("서림대학교", "", x - 8, 1.75, z + 1.21, 2.1, 0.7); crest(x - 8, 3.35, z + 1.24, 2); crest(x + 8, 3.35, z + 1.24, 2);
     R.forEach((_, i) => {
       if (!i) return;
       const a = off(i - 1, 11.2), b = off(i, 11.2), cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2;
@@ -187,6 +196,7 @@ window.buildCampus = function (scene) {
   }
 
   /* ---------- 나무 배치 ---------- */
+  [-1, 1].forEach(s => [54.5, 60.5, 66.5].forEach(z => tree(s * 10.4, 0, z, 1, 4)));   // 정문에서 광장까지 은행나무 길
   for (let i = 3; i < R.length - 3; i += 5) {
     const a = off(i, 8.7), b = off(i, -8.7);
     if (!(Math.abs(a[0]) < 13 && a[1] > 0)) tree(a[0], 0, a[1], 0.95 + rnd() * 0.2, 1);
@@ -291,6 +301,7 @@ window.buildCampus = function (scene) {
     const a = (i + 0.5) / 10 * Math.PI * 2, x = px + Math.cos(a) * (pr - 1.4), z = pz + Math.sin(a) * (pr - 1.4);
     if (Math.abs(x) < 12) continue;
     B.box("frame", x, 0, z, 0.22, 5, 0.22); B.box("lamp", x, 5, z, 0.55, 0.8, 0.55); B.box("frame", x, 5.8, z, 0.85, 0.14, 0.85);
+    B.box("frame", x + 0.6, 4.62, z, 1.1, 0.07, 0.07); B.box("navy", x + 0.68, 2.5, z, 0.95, 2.1, 0.05); B.box("gold", x + 0.68, 2.4, z, 0.95, 0.1, 0.06); [1, -1].forEach(s => crest(x + 0.68, 3.62, z + s * 0.04, 1.05, s < 0 ? Math.PI : 0));
     const b = a + 0.2, bx = px + Math.cos(b) * (pr - 1.6), bz = pz + Math.sin(b) * (pr - 1.6);
     B.box("wood", bx, 0.5, bz, 0.8, 0.18, 2.8, -b); B.box("frame", bx, 0, bz, 0.5, 0.5, 2.2, -b);
   }
@@ -349,6 +360,16 @@ window.buildCampus = function (scene) {
     m.position.set(s.x, s.y, s.z + (s.rot ? 0 : 0.1)); m.rotation.y = s.rot; parent.add(m);
   }
 
+  /* 휘장: 그림 하나를 여러 곳에 붙인다 */
+  const crestImg = new Image(), ready = new Promise(ok => { crestImg.onload = crestImg.onerror = ok; }); crestImg.src = window.SEORIM_EMBLEM;
+  function drawCrests() {
+    if (!crestImg.naturalWidth) return;
+    const t = new T.Texture(crestImg); t.encoding = T.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true;
+    const m = new T.InstancedMesh(new T.PlaneGeometry(crestImg.naturalWidth / crestImg.naturalHeight, 1), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05, depthWrite: false }), crests.length), o = new T.Object3D();
+    crests.forEach(([x, y, z, h, rot], i) => { o.position.set(x, y, z); o.rotation.y = rot; o.scale.setScalar(h); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+    m.frustumCulled = false; scene.add(m);
+  }
+
   /* ---------- 선택 영역과 바닥 테두리 ---------- */
   const hits = [], outlines = {};
   D.facilities.forEach(f => {
@@ -356,7 +377,7 @@ window.buildCampus = function (scene) {
     const hit = new T.Mesh(new T.BoxGeometry(w, hh, d), new T.MeshBasicMaterial());
     hit.position.set(f.pos[0], hh / 2, f.pos[1]); hit.visible = false; hit.userData.id = f.id;
     hit.updateMatrixWorld(); hits.push(hit); scene.add(hit);
-    const o = new T.Group(), m = new T.MeshBasicMaterial({ color: 0xe0a526 }), g = 1.6, t = 0.9;
+    const o = new T.Group(), m = new T.MeshBasicMaterial({ color: 0xc7ab75, toneMapped: false }), g = 1.6, t = 0.9;
     if (f.id === "plaza") { const r = new T.Mesh(new T.RingGeometry(pr + 0.2, pr + 1.3, 96), m); r.rotation.x = -Math.PI / 2; o.add(r); }
     else [[0, d / 2 + g, w + g * 2 + t, t], [0, -d / 2 - g, w + g * 2 + t, t], [w / 2 + g, 0, t, d + g * 2], [-w / 2 - g, 0, t, d + g * 2]]
       .forEach(e => { const b = new T.Mesh(unitBox, m); b.position.set(e[0], 0, e[1]); b.scale.set(e[2], 0.3, e[3]); o.add(b); });
@@ -364,8 +385,9 @@ window.buildCampus = function (scene) {
   });
 
   return {
-    hits, outlines, labelY,
+    hits, outlines, labelY, ready,
     drawSigns() {
+      drawCrests();
       signs.forEach(s => textPlane(s, scene));
       fest.userData.sign.forEach(a => textPlane({ text: a[0], sub: a[1], x: a[2], y: a[3], z: a[4], w: a[5], h: a[6], rot: a[7], color: "#ffffff" }, fest));
     },

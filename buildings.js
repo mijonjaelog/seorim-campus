@@ -1,7 +1,7 @@
 /* 건물: 벽에 개구부를 내고 그 안쪽에 창·출입구·실내를 넣는다 */
 window.CampusBuildings = function (ctx) {
   "use strict";
-  const T = THREE, { scene, B, F, D, mat, rnd, tree, sign, labelY } = ctx;
+  const T = THREE, { scene, B, F, D, mat, rnd, tree, sign, crest, labelY } = ctx;
   const doors = [];                                   // 출입구 앞에는 관목을 심지 않는다
   const ROT = [0, Math.PI, Math.PI / 2, -Math.PI / 2];
 
@@ -43,7 +43,7 @@ window.CampusBuildings = function (ctx) {
     const k = Math.min(56, 1500 / w), c = document.createElement("canvas"), W = c.width = Math.round(w * k), H = c.height = Math.round(h * k), g = c.getContext("2d");
     const r = (x, y, a, e, f) => { g.fillStyle = f; g.fillRect(x * k, H - (y + e) * k, a * k, e * k); };     // 미터 단위, 아래가 0
     const storeys = kind === "hall" ? 3 : 1, fh = h / storeys;
-    const wallC = { studio: ["#8d7350", "#c9a873"], hall: ["#4b4436", "#a88a58"], lobby: ["#7d6238", "#d9ae68"], kitchen: ["#6e7270", "#c6c8c0"], cafe: ["#80633f", "#d2aa70"], books: ["#5c4a35", "#b8935e"], gym: ["#7a6b50", "#cdb68a"] }[kind];
+    const wallC = { studio: ["#8d7350", "#c9a873"], hall: ["#4b4436", "#a88a58"], lobby: ["#7d6238", "#d9ae68"], kitchen: ["#6e7270", "#c6c8c0"], cafe: ["#80633f", "#d2aa70"], books: ["#5c4a35", "#b8935e"], reading: ["#8a7454", "#dcc596"], gym: ["#7a6b50", "#cdb68a"] }[kind];
     for (let s = 0; s < storeys; s++) {
       const y = s * fh, q = g.createLinearGradient(0, H - y * k, 0, H - (y + fh) * k); q.addColorStop(0, wallC[0]); q.addColorStop(1, wallC[1]); g.fillStyle = q; g.fillRect(0, H - (y + fh) * k, W, fh * k);
       r(0, y, w, fh * 0.1, "rgba(50,38,26,.6)");
@@ -57,6 +57,10 @@ window.CampusBuildings = function (ctx) {
         const art = ["#6c86a8", "#b7604a", "#d3a64a", "#5e7d63", "#8a6a94"]; r(x + 0.18, top + 0.14, e - 0.36, 0.87, art[Math.floor(rnd() * 5)]); r(x + 0.25, top + 0.2, (e - 0.5) * 0.7, 0.4, art[Math.floor(rnd() * 5)]);
       }
       if (kind === "books") for (let x = 0.3; x < w - 1; x += 1.9) { r(x, y, 1.6, fh * 0.62, "#4a3423"); for (let j = 0; j < 4; j++) for (let i = 0; i < 11; i++) r(x + 0.08 + i * 0.135, y + 0.1 + j * fh * 0.15, 0.11, fh * 0.1 + rnd() * 0.1, ["#8d4a3a", "#caa66a", "#4f6a74", "#d8cfb8", "#5c6a48"][Math.floor(rnd() * 5)]); }
+      if (kind === "reading") {
+        for (let x = 0.1; x < w; x += 1.5) { r(x, y + 0.5, 1.4, fh * 0.42, "#6b4f35"); for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) r(x + 0.07 + i * 0.14, y + 0.6 + j * fh * 0.135, 0.11, fh * 0.08 + rnd() * 0.08, ["#9a5a44", "#cdae76", "#5a7480", "#e2d8c0", "#66754f"][Math.floor(rnd() * 5)]); }
+        for (let x = 0.3 + rnd() * 0.4; x < w - 0.8; x += 1.7) { r(x - 0.1, y + 0.72, 1.35, 0.08, "#e3c79a"); [0.05, 0.65].forEach(k => { r(x + k, y + 0.42, 0.42, 0.62, "#f1ede2"); r(x + k + 0.03, y, 0.05, 0.42, "#4a4640"); r(x + k + 0.34, y, 0.05, 0.42, "#4a4640"); }); }
+      }
       if (kind === "kitchen") { r(0, y + 0.1, w, 0.95, "#8f979a"); r(0, y + 1.02, w, 0.1, "#dfe4e4"); for (let x = 0.3 + rnd(); x < w - 1; x += 2.3) { r(x, y + 2.3, 1.7, 0.5, "#aeb6b8"); r(x + 0.5, y + 2.8, 0.6, fh, "#9aa2a4"); r(x + 0.3, y + 1.12, 0.45, 0.32, "#525a5c"); r(x + 1, y + 1.12, 0.35, 0.22, "#b98c4e"); } }
       if (kind === "cafe") for (let x = 0.5; x < w - 1; x += 2.2) { r(x, y + 0.75, 1.3, 0.09, "#d8b98a"); r(x + 0.6, y, 0.1, 0.8, "#3b3a36"); r(x - 0.25, y, 0.38, 0.95, "#8b5a37"); r(x + 1.2, y, 0.38, 0.95, "#8b5a37"); }
       const n = kind === "books" || kind === "gym" ? 0.12 : kind === "studio" ? 0.14 : 0.2;
@@ -199,9 +203,9 @@ window.CampusBuildings = function (ctx) {
       m.position.set(p[0], y + 2.75, p[1]); k.position.set(p[0], y + 0.2, p[1]); [m, k].forEach(q => { q.castShadow = q.receiveShadow = true; scene.add(q); });
     });
     roof(c);
-    sign("서림대학교", "SEORIM COLLEGE", x, y + 20.9, front + 4.08, 12, 3.5);
+    crest(x, y + 22.1, front + 4.12, 3); sign("서림대학교", "SEORIM COLLEGE", x, y + 19.1, front + 4.08, 10, 2.7);
     [-1, 1].forEach(s => {
-      for (let i = 0; i < 6; i++) tree(x + s * (17 + i * 5.8), y, tz1 - 3 + (i % 2) * 0.8, 0.72);
+      for (let i = 0; i < 6; i++) tree(x + s * (17 + i * 5.8), y, tz1 - 3 + (i % 2) * 0.8, 0.72, 4);
       B.box("hedge", x + s * 31, y, tz1 - 1, 36, 0.7, 1.4);
       for (let i = 0; i < 26; i++) { tree(x + s * (13.5 + i * 1.38), y + 0.4, tz1 - 1, 0.27, 3); tree(x + s * (13.5 + i * 1.38), 0.3, tz1 + 1.5, 0.3 + rnd() * 0.08, 3); }
     });
@@ -277,7 +281,7 @@ window.CampusBuildings = function (ctx) {
     labelY.media = h + 5;
   }
 
-  /* 뒤편 건물 공통: 석재 틀과 띠창, 한쪽 끝은 벽돌 계단실 */
+  /* 부속 건물 공통: 석재 틀과 띠창, 한쪽 끝은 벽돌 계단실 */
   function rear(b, o) {
     const H = b.size[2], fh = (H - 1.3) / b.floors; core(b); plinth(b);
     each(b, (s, e) => {
@@ -295,17 +299,109 @@ window.CampusBuildings = function (ctx) {
     roof(b);
   }
 
-  /* ==================== 05 학생회관 · 06 도서관 · 부속 건물 ==================== */
-  {
-    const b = F.union, [x, z] = b.pos, [, d, h] = b.size;
-    rear(b, { wall: "stoneLight", band: "brick", tower: 5.5, kind: "cafe", door: true, doorU: 0 }); plant(b, 5); [[-10, -2, 8, 2.8, 7, false], [5, -2, 12, 2.2, 7, true]].forEach(p => penthouse(b, ...p));
-    sign("학생회관", "", x - 9, h - 0.62, z + d / 2 + 0.14, 6, 1.15); labelY.union = h + 5;
+  /* 새김 창살 */
+  function louver(b, side, u, y, w, h) { put(b, side, "frame", u, y, w, h, 0.04, 0.2); for (let i = 1; i < h / 0.24; i++) put(b, side, "concrete", u, y + i * 0.24 - 0.05, w - 0.16, 0.07, 0.1, 0.1); }
+  function block(b, dx, dz, w, h, d, vents) {           // 옥상 기계실: 석재 상자와 환기창
+    const t = (b.y || 0) + b.size[2], q = { pos: [b.pos[0] + dx, b.pos[1] + dz], size: [w, d, h], y: t };
+    B.box("stoneLight", q.pos[0], t, q.pos[1], w, h, d); B.box("coping", q.pos[0], t + h, q.pos[1], w + 0.3, 0.18, d + 0.3); B.box("roof", q.pos[0], t + h + 0.18, q.pos[1], w - 0.5, 0.05, d - 0.5);
+    (vents || []).forEach(s => louver(q, s, 0, h * 0.28, len(q, s) * 0.55, h * 0.5));
   }
-  {
-    const b = F.library, [x, z] = b.pos, [, d, h] = b.size;
-    rear(b, { wall: "brickDark", band: "stoneLight", pier: true, bay: 3.8, ww: 2.7, wh: 2.5, sillY: 0.95, kind: "books", door: true, doorU: 0 }); plant(b, 4); [[-9, -2, 7, 3, 7, false], [6, -2, 12, 2.4, 8, true]].forEach(p => penthouse(b, ...p));
-    sign("도서관", "", x, h - 0.62, z + d / 2 + 0.14, 5, 1.2); labelY.library = h + 5;
+  const local = (b, x0, x1, z0, z1, h, y) => ({ pos: [b.pos[0] + (x0 + x1) / 2, b.pos[1] + (z0 + z1) / 2], size: [x1 - x0, z1 - z0, h], y: y || 0 });
+  function mesh(g, name, x, y, z) { const m = new T.Mesh(g, mat(name)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
+  function rail(x, z, len, y0, y1, along) {             // 기울어진 난간. along: "x" 또는 "z"
+    [1, 0.55].forEach(k => { const m = mesh(new T.CylinderGeometry(0.04, 0.04, Math.hypot(len, y1 - y0), 8), "silver", x, (y0 + y1) / 2 + k, z), a = Math.atan2(y1 - y0, len); along === "x" ? (m.rotation.z = -Math.PI / 2 + a) : (m.rotation.x = Math.PI / 2 - a); });
+    const n = Math.max(1, Math.round(len / 1.6)); for (let i = 0; i <= n; i++) { const t = i / n - 0.5, y = y0 + (y1 - y0) * (t + 0.5); B.box("silver", x + (along === "x" ? t * len : 0), y, z + (along === "x" ? 0 : t * len), 0.06, 1, 0.06); }
   }
+  function bench(x, z, rot) { B.box("wood", x, 0.5, z, 2.6, 0.12, 0.6, rot); B.box("wood", x - Math.sin(rot) * 0.32, 0.72, z - Math.cos(rot) * 0.32, 2.6, 0.42, 0.08, rot); [-1, 1].forEach(s => B.box("frame", x + Math.cos(rot) * s * 1.15, 0.1, z - Math.sin(rot) * s * 1.15, 0.1, 0.5, 0.62, rot)); }
+  function bollard(x, z) { B.box("frame", x, 0, z, 0.2, 1, 0.2); B.box("lamp", x, 0.78, z, 0.22, 0.14, 0.22); }
+  function board(b, side, u, y, w, n) {                 // 게시판과 포스터
+    put(b, side, "frame", u, y, w, 1.6, 0.14, 0.14); put(b, side, "white", u, y + 0.1, w - 0.2, 1.24, 0.16, 0.1);
+    for (let i = 0; i < n; i++) put(b, side, ["navy", "pink", "gold", "purple", "turf"][i % 5], u - w / 2 + (i + 0.5) * w / n, y + 0.25 + (i % 2) * 0.08, w / n - 0.22, 0.85, 0.18, 0.06);
+  }
+
+  /* ==================== 05 학생회관: 낮은 식당동 + 돌출 현관 + 긴 3층동 ==================== */
+  {
+    const b = F.union, [x, z] = b.pos, front = z + b.size[1] / 2, y0 = 0.45;
+    const A = local(b, -18, -6, -9, 9, 5.4), up = local(b, -17, -6, -8.5, 2.5, 3, 5.4), C = local(b, -6, 4.4, -9, 6, 12.8), E = local(b, 4.4, 18, -9, 7.5, 12);
+    [A, up, C, E].forEach(core); [A, C, E].forEach(plinth);
+    /* 식당동: 바닥부터 천장까지 큰 유리, 옆면의 좁은 창과 환기창 */
+    const cafe = [-3, 4, 0.55, 4.4]; skin(A, 0, "brick", -6, 6, 0, 5.4, [cafe]);
+    win(A, 0, cafe, { cols: 7, rows: [0.7], kind: "cafe", deep: 0.7, bar: 0.11 });
+    for (let i = 0; i < 7; i++) put(A, 0, "blind", -2.5 + i, 3.62, 0.86, 0.62, -0.58, 0.05);
+    const slit = [-1.5, -0.5, 0.6, 4.2], sg = [2.4, 6.2, 0.6, 4.2]; skin(A, 3, "brick", -9, 9, 0, 5.4, [slit, sg]); win(A, 3, slit, { cols: 1, rows: [0.3], lit: 0 }); win(A, 3, sg, { cols: 3, rows: [0.7], kind: "cafe", v: 1 }); louver(A, 3, 7.4, 0.6, 0.8, 3.6);
+    skin(A, 2, "brick", -9, 9, 0, 5.4); skin(A, 1, "brick", -6, 6, 0, 5.4, grid(A, 1, { u0: -5, u1: 5, bay: 3.4, f1: 1, fh: 5, sillY: 1.4, ww: 2.2, wh: 2, win: { cols: 2, rows: [0.3] } })); roof(A, "brick");
+    /* 식당동 위 고창층 */
+    each(up, (s, e) => { const h = [-e + 0.5, e - 0.5, 1.1, 2.5], on = s !== 2; skin(up, s, "stoneLight", -e, e, 0, 3, on ? [h] : []); if (on) win(up, s, h, { cols: Math.round(e * 2 / 1.3), lit: 0, sill: false }); }); roof(up);
+    /* 현관동 */
+    const lob = [-4.1, 4.1, y0, 4.2], big = [-0.6, 4.5, 6.9, 10.9], sl = [-6.2, -5.4, 7.2, 10.4];
+    skin(C, 0, "brick", -5.2, 5.2, 0, 12.8, [lob, big]); win(C, 0, big, { cols: 4, rows: [0.3, 0.72], lit: 0, deep: 0.5, heavy: 2 });
+    entrance(C, 0, lob, { cols: 8, pairs: 2, canopy: 0, deep: 0.7, step: false });
+    skin(C, 3, "brick", -7.5, 7.5, 5.4, 12.8, [[4.6, 5.5, 7.4, 10.6]]); win(C, 3, [4.6, 5.5, 7.4, 10.6], { cols: 1, rows: [0.3], lit: 0 });
+    skin(C, 2, "brick", -7.5, 7.5, 0, 12.8); skin(C, 1, "brick", -5.2, 5.2, 0, 12.8, grid(C, 1, { u0: -4.6, u1: 4.6, bay: 3, f1: 3, fh: 3.9, sillY: 1.3, ww: 1.8, wh: 2, win: { cols: 2, rows: [0.3] } })); roof(C, "brick");
+    /* 석재 처마와 이름, 아래쪽 등 */
+    const K = local(b, -5.9, 7.2, 5.5, 9.9, 2.1, 4.35); B.box("stoneLight", K.pos[0], 4.35, K.pos[1], 13.1, 2.1, 4.4); B.box("coping", K.pos[0], 6.45, K.pos[1], 13.2, 0.16, 4.6); B.box("coping", K.pos[0], 4.28, K.pos[1], 12.8, 0.08, 4.1);
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 2; k++) B.box("lamp", x - 4.6 + i * 2, 4.24, z + 7 + k * 1.7, 0.28, 0.05, 0.28);
+    B.box("brick", x + 5.9, 0, z + 8.1, 1.9, 4.3, 1.8);
+    /* 긴 3층동: 석재 모서리와 윗띠, 벽돌 기둥 사이 창, 끝은 벽돌 */
+    const g = { bay: 2.6, f1: 3, fh: 3.5, sillY: 1.1, ww: 1.75, wh: 2, win: { cols: 2, rows: [0.3], deep: 0.45, lit: 0.12 } }, hs = grid(E, 0, { ...g, u0: -5.3, u1: 5.1 }), endW = [[5.6, 6.3, 1.1, 3.1], [5.6, 6.3, 4.6, 6.6], [5.6, 6.3, 8.1, 10.1]];
+    endW.forEach(q => win(E, 0, q, { cols: 1, rows: [0.3], lit: 0 }));
+    skin(E, 0, "brick", -5.3, 5.1, 0, 10.3, hs); skin(E, 0, "stoneLight", -6.8, -5.3, 0, 12, [], 0.8, 0.14); skin(E, 0, "stoneLight", -5.3, 5.1, 10.3, 12, [], 0.8, 0.14); skin(E, 0, "brick", 5.1, 6.8, 0, 12, endW, 0.7, 0.14);
+    [3.5, 7].forEach(y => put(E, 0, "stoneLight", -0.1, y + 0.62, 10.4, 0.22, 0.05, 0.2));
+    [1, 2].forEach(s => { const e = len(E, s) / 2, q = grid(E, s, { ...g, u0: -e + 1, u1: e - 1, bay: 3 }); skin(E, s, "brick", -e, e, 0, 10.3, q); skin(E, s, "stoneLight", -e, e, 10.3, 12, [], 0.8, 0.12); });
+    skin(E, 3, "stoneLight", 7, 8.2, 0, 12); roof(E);
+    block(C, -1.8, -2, 5, 2.2, 6, [0, 3]); block(C, 1.6, -4.4, 4, 3.2, 4.5, []); block(E, 4.6, -3, 3.4, 1.9, 4, []); block(E, -4.4, -3.6, 4, 1.8, 6, [3]); plant(E, 3);
+    /* 현관 앞 계단, 경사로, 난간, 게시판 */
+    B.box("granite", x + 1, 0, z + 8.1, 14, y0, 4.2); for (let i = 0; i < 2; i++) B.box("granite", x + 1 + i * 0.25, 0, z + 10.4 + i * 0.5, 14 + i * 0.5, y0 - 0.15 * (i + 1), 0.5);
+    [-2.6, 2.6].forEach(u => rail(x + u, z + 10.4, 1.4, y0, 0.02, "z"));
+    const ramp = mesh(new T.BoxGeometry(8, 0.3, 1.6), "granite", x - 10, 0.09, z + 10); ramp.rotation.z = Math.atan2(y0, 8); [9.3, 10.75].forEach(k => rail(x - 10, z + k, 8, 0.02, y0, "x"));
+    board(A, 0, 5, 1.1, 1.7, 3); { const q = { pos: [x + 5.9, z + 8.1], size: [1.9, 1.8, 4] }; board(q, 0, 0, 1.2, 1.5, 3); }
+    [-4.6, -3.8].forEach((u, i) => { B.box("frame", x + u, y0, z + 8.4, 0.62, 1.5, 0.08, 0.25); B.box(i ? "gold" : "navy", x + u + 0.02, y0 + 0.3, z + 8.45, 0.5, 1.05, 0.06, 0.25); });
+    bench(x + 12, front + 2.6, 0); doors.push([x, front + 3], [x - 4, front + 3], [x + 4, front + 3], [x - 9, front + 1.5], [x - 12, front + 1.5], [x + 12, front + 3]);
+    sign("학생회관", "", x + 4.2, 5.4, z + 9.92, 4.4, 1.25); labelY.union = 17;
+  }
+
+  /* ==================== 06 도서관: 석재 정면부와 큰 유리, 벽돌 기둥, 유리 천창 ==================== */
+  {
+    const b = F.library, [x, z] = b.pos, [w, d, h] = b.size, front = z + d / 2, y0 = 0.45, L = w / 2;
+    core(b); plinth(b);
+    /* 위아래 창을 한 칸으로 묶고 사이에 석재 띠 */
+    const bays = (s, us, ww, kind) => us.map((u, i) => {
+      const a = u - ww / 2, c = u + ww / 2, o = { cols: ww > 1.8 ? 3 : 2, rows: [0.24, 0.8], kind, deep: 0.55, bar: 0.09 };
+      win(b, s, [a, c, 0.6, 4.7], { ...o, v: i % 3 }); win(b, s, [a, c, 5.9, 10], { ...o, v: (i + 1) % 3 }); put(b, s, "stoneLight", u, 4.72, ww, 1.08, -0.12, 0.4);
+      return [a, c, 0.6, 10];
+    });
+    const line = (a, c, n) => Array.from({ length: n }, (_, i) => a + (i + 0.5) * (c - a) / n);
+    const tall = u => { const q = [u - 0.75, u + 0.75, 0.6, 10]; win(b, 0, q, { cols: 2, rows: [0.1, 0.32, 0.43, 0.53, 0.75, 0.92], lit: 0, deep: 0.5 }); put(b, 0, "frame", u, 4.8, 1.5, 0.95, -0.35, 0.1); return q; };
+    [-1, 1].forEach(s => {
+      const R = (a, c) => s > 0 ? [a, c] : [-c, -a], [a, c] = R(5.2, 13.6), [e0, e1] = R(13.6, L);
+      skin(b, 0, "brick", a, c, 0, 10.2, bays(0, line(a, c, 3), 2.05, "reading")); skin(b, 0, "stoneLight", a, c, 10.2, h, [], 0.8, 0.1);
+      const o = s > 0 ? 0.35 : 0.2; skin(b, 0, "brick", e0, e1, 0, 9.9 + (s < 0 ? 0.3 : 0.1), [tall(s * 15.3)], 0.9, o); skin(b, 0, "stoneLight", e0, e1, 10, h + (s > 0 ? 0.9 : 0), [], 1.1, o + 0.05);
+    });
+    [2, 3].forEach(s => { const e = d / 2; skin(b, s, "brick", -e, e, 0, 10.2, bays(s, line(-e + 1, e - 1, 5), 2.1, "reading")); skin(b, s, "stoneLight", -e, e, 10.2, h, [], 0.8, 0.12); });
+    skin(b, 1, "brick", -L, L, 0, 10.2, grid(b, 1, { u0: -L + 1, u1: L - 1, bay: 3.6, f1: 2, fh: 5.2, sillY: 1.2, ww: 2.3, wh: 3, win: { cols: 2, rows: [0.75] } })); skin(b, 1, "stoneLight", -L, L, 10.2, h, [], 0.8, 0.12);
+    roof(b);
+    /* 가운데 석재 정면부 */
+    const c = { pos: [x, front - 0.2], size: [11, 3, h + 0.4] }, big = [-4.3, 4.3, 6.1, 11], lob = [-4.3, 4.3, y0, 4.5];
+    skin(c, 0, "stoneLight", -5.5, 5.5, 0, h + 0.4, [big, lob], 1.1); [2, 3].forEach(s => skin(c, s, "stoneLight", -1.5, 1.5, 0, h + 0.4)); skin(c, 1, "stoneLight", -5.5, 5.5, h, h + 0.4);
+    win(c, 0, big, { cols: 10, rows: [0.14, 0.76], kind: "reading", deep: 0.95, bar: 0.09, heavy: 5, v: 5 });
+    entrance(c, 0, lob, { cols: 8, pairs: 2, canopy: 0, deep: 1.6, step: false, kind: "reading" }); roof(c);
+    put(c, 0, "stoneLight", 0, 4.75, 11.6, 0.95, 2.1, 2.4); put(c, 0, "coping", 0, 5.7, 11.8, 0.14, 2.2, 2.5); put(c, 0, "coping", 0, 4.68, 11.2, 0.08, 1.9, 2);
+    for (let i = -2; i <= 2; i++) put(c, 0, "lamp", i * 1.9, 4.63, 0.34, 0.05, 1.2, 0.34);
+    [-3.9, 3.9].forEach(u => { const p = at(c, 0, u, 1.25); mesh(new T.CylinderGeometry(0.36, 0.36, 4.3, 20), "stoneLight", p[0], y0 + 2.12, p[1]); });
+    const fz = front + 1.3; B.box("granite", x, 0, fz + 0.6, 12, y0, 4); for (let i = 0; i < 2; i++) B.box("granite", x, 0, fz + 2.8 + i * 0.45, 12.6 + i * 0.6, y0 - 0.15 * (i + 1), 0.45);
+    /* 유리 천창 */
+    const sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(5.6, 0); sh.lineTo(1.2, 2.7); sh.lineTo(0, 2.7); const sg = new T.ExtrudeGeometry(sh, { depth: 14, bevelEnabled: false }); sg.rotateY(-Math.PI / 2); mesh(sg, "stoneLight", x + 7, h + 0.4, z - 3.4);
+    const slope = Math.atan2(2.7, 4.4), sl = Math.hypot(2.7, 4.4), sky = new T.Group(); sky.position.set(x, h + 0.4 + 1.35, z - 3.4 + 3.4); sky.rotation.x = slope; scene.add(sky);
+    const pane = (name, u, v, a, c2, t) => { const m = new T.Mesh(new T.BoxGeometry(a, t, c2), mat(name)); m.position.set(u, t / 2, v); m.castShadow = m.receiveShadow = true; sky.add(m); };
+    pane("skylight", 0, 0, 13.2, sl - 0.4, 0.08); for (let i = 0; i <= 11; i++) pane("frame", -6.6 + i * 1.2, 0, 0.1, sl - 0.3, 0.16); [-1, 0, 1].forEach(k => pane("frame", 0, k * (sl - 0.4) / 2, 13.3, 0.1, 0.16));
+    block(b, -11.5, -2.5, 6, 2.6, 6, [0, 3]); block(b, 12, -2.5, 6, 3, 6, [0, 2]); block(b, -15, -5, 2.4, 1.3, 3, []); plant(b, 2);
+    /* 앞마당: 낮은 화단, 벤치, 볼라드 */
+    B.box("paving", x, -0.02, front + 3.3, 30, 0.1, 6.6);
+    [-1, 1].forEach(s => { B.box("granite", x + s * 12, 0, front + 1.9, 9.6, 0.55, 2.2); B.box("hedge", x + s * 12, 0.5, front + 1.9, 9.2, 0.25, 1.8); for (let i = 0; i < 7; i++) tree(x + s * 12 - 4 + i * 1.33, 0.65, front + 1.9, 0.25, 3); tree(x + s * 10.4, 0.5, front + 1.9, 0.5, 4); tree(x + s * 14.6, 0.5, front + 1.9, 0.5, 4); bench(x + s * 11.5, front + 3.9, 0); [7.2, 16].forEach(u => bollard(x + s * u, front + 4.3)); });
+    doors.push([x, front + 3.4]); sign("도서관", "", x + 15.2, h - 0.5, front + 0.42, 3.1, 1.15); labelY.library = h + 6;
+  }
+
+  /* 뒤편 부속 건물 */
   D.annexes.forEach((b, i) => { rear(b, { wall: i % 2 ? "brick" : "stoneLight", band: "stoneLight", tower: i === 0 ? 0 : 4 }); plant(b, 2); penthouse(b, -b.size[0] * 0.2, -1, 5, 2.8, 5, i % 2 === 1); });
 
   /* ==================== 07 체육관 ==================== */

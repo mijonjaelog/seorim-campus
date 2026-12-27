@@ -15,6 +15,25 @@
     li.append(b); $("list").append(li); rows[f.id] = b;
   });
 
+  /* ---------- 교표의 상징 ---------- */
+  const about = el("button"); about.type = "button"; about.setAttribute("aria-current", "false");
+  {
+    const li = el("li", "about"), star = el("i"); star.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>';
+    about.append(star, el("span", "", "교표의 상징")); about.onclick = $("brand-crest").onclick = () => showCrest($("crest").hidden); li.append(about); $("list").append(li);
+    $("crest-hanja").textContent = D.identity.hanja;
+    D.identity.symbols.forEach(s => {
+      const row = el("li"), part = el("span", "part"), text = el("div"), k = s.crop && 58 / s.crop[2];
+      part.style.backgroundSize = k ? 512 * k + "px" : "auto 88%"; if (k) part.style.backgroundPosition = `${-s.crop[0] * k}px ${-s.crop[1] * k}px`;
+      text.append(el("strong", "", s.name), s.text); row.append(part, text); $("crest-list").append(row);
+    });
+  }
+  function showCrest(on) {
+    if (on && selected) select(null);
+    $("crest").hidden = !on; $("crest").scrollTop = 0; about.setAttribute("aria-current", String(on));
+    if (map) map.resize();
+  }
+  $("crest-close").onclick = () => { showCrest(false); about.focus({ preventScroll: true }); };
+
   /* ---------- 시설 정보 ---------- */
   function section(title, nodes) { const s = el("section"); s.append(el("h3", "", title), ...nodes); return s; }
   function items(list) { const u = el("ul"); list.forEach(t => u.append(el("li", "", t))); return u; }
@@ -33,14 +52,14 @@
     $("info").hidden = false; $("info").scrollTop = 0;
   }
   function select(id, fly) {
-    selected = id;
+    selected = id; if (id) showCrest(false);
     for (const k in rows) rows[k].setAttribute("aria-current", String(k === id));
     if (id) { showInfo(byId[id]); const r = rows[id], ol = $("list"); if (ol.scrollWidth > ol.clientWidth) ol.scrollLeft = r.offsetLeft - ol.clientWidth / 2 + r.offsetWidth / 2; }
     else $("info").hidden = true;
     if (map) map.onSelect(id, fly);
   }
   $("close").onclick = () => { const r = rows[selected]; select(null); if (r) r.focus({ preventScroll: true }); };
-  addEventListener("keydown", e => { if (e.key === "Escape" && selected) select(null); });
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; if (selected) select(null); else if (!$("crest").hidden) $("crest-close").click(); });
 
   /* ---------- 3D ---------- */
   try { map = start(); } catch (e) { console.error(e); $("fail").hidden = false; document.querySelector(".tools").hidden = true; }
@@ -74,7 +93,7 @@
     const shadows = () => { renderer.shadowMap.needsUpdate = true; dirty = true; };
     let dirty = true; shadows();
     const fonts = document.fonts ? Promise.race([document.fonts.load('700 40px "IBM Plex Sans KR"', "서림대학교 예술관"), new Promise(r => setTimeout(r, 2500))]).catch(() => {}) : Promise.resolve();
-    fonts.then(() => { campus.drawSigns(); labels.forEach(l => { l.w = 0; }); dirty = true; });
+    Promise.all([fonts, campus.ready]).then(() => { campus.drawSigns(); labels.forEach(l => { l.w = 0; }); dirty = true; });
 
     const controls = new T.OrbitControls(camera, canvas);
     Object.assign(controls, { enableDamping: true, dampingFactor: 0.09, screenSpacePanning: false, minDistance: 35, maxDistance: 420, maxPolarAngle: 1.45, zoomSpeed: 0.8 });
@@ -184,7 +203,7 @@
     function resize() {
       const w = innerWidth, h = innerHeight; camera.aspect = w / h;
       /* 안내판과 정보창 크기만큼 지도를 밀어 가려지지 않게 한다 */
-      const dy = small() ? (selected ? h * 0.14 : -h * 0.03) : 24, dx = small() ? 0 : selected ? 54 : -98;
+      const open = selected || !$("crest").hidden, dy = small() ? (open ? h * 0.14 : -h * 0.03) : 24, dx = small() ? 0 : open ? 54 : -98;
       camera.setViewOffset(w, h, dx, dy, w, h);
       renderer.setSize(w, h, false); labels.forEach(l => { l.w = 0; }); dirty = true;
     }
@@ -211,10 +230,15 @@
     });
 
     return {
+      resize,
       onSelect(id, fly) {
         outline(); resize();
         if (!id || !fly) return;
         const f = byId[id], v0 = goal(), size = Math.max(f.size[0], f.size[1]);
+        if (f.view && !top) {                             // 좁은 화면에서는 앞 건물을 피해 더 위에서 내려다본다
+          const k = Math.max(1, 1.2 / camera.aspect);
+          go({ target: V(f.pos[0], f.size[2] * 0.45, f.pos[1]), r: clampR(f.view.r * k), phi: f.view.phi / (1 + (k - 1) * 0.35), theta: f.view.theta }); return;
+        }
         const target = V(f.pos[0], f.size[2] * 0.4, f.pos[1]), r = clampR((size * 1.5 + 55) * Math.max(1, 1.2 / camera.aspect));
         go(top ? { target, r, phi: 0, theta: v0.theta } : { target, r, phi: 0.98, theta: v0.theta });
       }
