@@ -96,8 +96,10 @@ window.buildCampus = function (scene) {
   ribbon(6.5, 6.95, 0.16, "granite"); ribbon(-6.95, -6.5, 0.16, "granite");
   for (let i = 4; i < R.length - 4; i += 4) if (Math.abs(R[i].x) > 14 || R[i].z < 0) [-3.1, 3.1].forEach(d => { const a = off(i, d); B.box("line", a[0], 0.09, a[1], 2, 0.04, 0.16, -Math.atan2(R[i + 1].z - R[i - 1].z, R[i + 1].x - R[i - 1].x)); });
   ribbon(5.5, 5.75, 0.13, "line"); ribbon(-5.75, -5.5, 0.13, "line");
-  /* 정문 앞 횡단보도 */
-  for (let i = -5; i <= 5; i++) B.box("line", i * 1.3, 0.1, 84, 0.7, 0.06, 9);
+  /* 정문 앞 횡단보도: 줄은 차가 다니는 방향(x)으로 길고, 사람은 정문 쪽(z)으로 줄을 밟으며 건넌다 */
+  B.box("asphalt", 0, 0.04, 84, 13, 0.1, 10.9);                       // 중앙선을 끊는다
+  for (let i = -4; i <= 4; i++) B.box("line", 0, 0.12, 84 + i * 1.2, 12, 0.05, 0.62);
+  [-1, 1].forEach(s => B.box("line", s * 8.6, 0.1, 84 - s * 2.9, 0.5, 0.06, 4.9));   // 우측통행 정지선
 
   /* ---------- 보행로와 중앙광장 ---------- */
   D.paths.forEach((path, k) => {
@@ -276,6 +278,7 @@ window.buildCampus = function (scene) {
   [[-6, 2], [1, 5], [7, 3], [6.1, 3]].forEach(([u, i]) => walkers.push([u, 3 - Math.floor((0.45 + i * 0.9) / 0.54) * 0.2 + 0.02, -13 + 0.45 + i * 0.9, u < 0 ? 0 : Math.PI]));
   for (let i = 12; i < R.length - 12; i += 11) { const a = off(i, i % 2 ? 7.9 : -7.7), t = Math.atan2(R[i + 1].x - R[i].x, R[i + 1].z - R[i].z); walkers.push([a[0], 0.05, a[1], t + (rnd() < 0.5 ? 0 : Math.PI)]); }
   for (let i = 0; i < 40; i++) crowd.push([F.field.pos[0] - 11 + rnd() * 22, 0.42, F.field.pos[1] - 9.5 + rnd() * 15, Math.PI]);
+  [[-3.6, -3.2, 0], [-2.7, -3, 0], [2.4, 2.2, Math.PI], [4, -0.6, Math.PI]].forEach(([u, v, t]) => walkers.push([u, 0.17, 84 + v, t]));   // 횡단보도를 건너는 사람
   props.people(scene, walkers);
   const cars = [];
   for (let i = 10; i < R.length - 8; i += 13 + Math.floor(rnd() * 9)) {
