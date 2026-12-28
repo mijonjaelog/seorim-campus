@@ -13,10 +13,12 @@
     const form = document.getElementById("gate"), box = document.getElementById("student-no"), msg = document.getElementById("gate-msg"), hint = msg.textContent;
     const say = bad => { msg.textContent = bad ? "숫자 6자리를 입력해 주세요." : hint; msg.classList.toggle("bad", bad); box.setAttribute("aria-invalid", String(bad)); };
     const clean = () => { const v = box.value.normalize("NFKC").replace(/\D/g, "").slice(0, 6); if (v !== box.value) box.value = v; };
-    box.addEventListener("input", e => { if (!e.isComposing) clean(); say(false); });
-    box.addEventListener("compositionend", clean);
+    let going = 0;                                             // 6자리를 다 적으면 마지막 숫자를 잠깐 보여 주고 바로 들어간다
+    const typed = () => { clean(); clearTimeout(going); if (box.value.length === 6) going = setTimeout(() => form.requestSubmit(), 200); };
+    box.addEventListener("input", e => { if (!e.isComposing) typed(); say(false); });
+    box.addEventListener("compositionend", typed);
     form.addEventListener("submit", e => {
-      e.preventDefault(); clean();
+      e.preventDefault(); clearTimeout(going); clean();
       if (!/^\d{6}$/.test(box.value)) { say(true); box.focus(); return; }
       box.value = ""; box.blur();
       try { sessionStorage.setItem(KEY, "1"); } catch (err) { /* 저장하지 못해도 들어간다 */ }
