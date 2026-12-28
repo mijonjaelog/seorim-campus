@@ -1,7 +1,7 @@
 /* 문의 방명록. 글은 아래 주소의 저장 서버(Apps Script 웹 앱)에 쌓이고, 비밀번호도 그쪽에서 확인한다. */
 (function () {
   "use strict";
-  const INBOX = "";   // Apps Script 웹 앱 주소. 비어 있으면 글을 받지 않는다
+  const INBOX = "https://script.google.com/macros/s/AKfycbwNUA3uBBdMK9maYrxtLMjm-tFfGf_0xuM4Dx-9SRvn9OQBIiMdELXlzD5xSuiYTRJ44g/exec";   // Apps Script 웹 앱 주소. 비우면 글을 받지 않는다
 
   /* 푸터의 "문의 방명록" 링크로 들어왔을 때 글꼴이 바뀐 뒤에도 그 자리에 맞춘다 */
   const jump = () => { const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView({ behavior: "instant" }); };
