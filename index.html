@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500&display=swap">
 <link rel="stylesheet" href="intro.css">
+<script src="gate.js"></script>
 </head>
 <body>
 
@@ -24,6 +25,11 @@
     </span>
     <img class="mark" src="img/wordmark-large.webp" width="904" height="250" alt="서림대학교 Seorim College">
   </h1>
+  <form id="gate" novalidate>
+    <label for="student-no">학번</label>
+    <div><input id="student-no" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="숫자 6자리" aria-describedby="gate-msg"><button type="submit">들어가기</button></div>
+    <p id="gate-msg" role="status">가상의 대학입니다. 원하는 숫자 6자리를 적고 들어오세요.</p>
+  </form>
   <a class="down" href="#symbol" aria-label="교표의 상징으로 내려가기"><svg viewBox="0 0 48 30" aria-hidden="true"><path d="M4 4 24 12 44 4M12 16 24 21 36 16"/></svg></a>
 </header>
 
