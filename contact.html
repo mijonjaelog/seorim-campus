@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>문의하기 | 서림대학교</title>
+<meta name="description" content="서림대학교 전화 문의와 1:1 문의">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<meta name="theme-color" content="#142b49">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="contact.css">
+<script src="gate.js"></script>
+</head>
+<body>
+<nav aria-label="페이지 안내">
+  <a class="logo" href="index.html"><img src="img/wordmark.webp?v=2" width="452" height="124" alt="서림대학교 처음으로"></a>
+  <a href="#phone">전화 문의</a>
+  <a href="#write">1:1 문의</a>
+  <a href="#answer">답변 확인</a>
+  <a class="wide" href="map.html">캠퍼스 맵</a>
+</nav>
+
+<main class="contact">
+  <h1>문의하기</h1>
+
+  <section id="phone" aria-labelledby="phone-title">
+    <h2 id="phone-title">전화 문의</h2>
+    <div>
+      <p>평일 09:00~18:00에 받습니다. 점심시간은 12:00~13:00입니다.</p>
+      <table>
+        <tr><th scope="row">대표전화</th><td>02-0923-1000</td></tr>
+        <tr><th scope="row">입학</th><td>02-0923-1010</td></tr>
+        <tr><th scope="row">수업과 학적</th><td>02-0923-1020</td></tr>
+        <tr><th scope="row">학생 생활과 동아리</th><td>02-0923-1030</td></tr>
+        <tr><th scope="row">시설 이용</th><td>02-0923-1040</td></tr>
+      </table>
+      <p class="note">가상의 대학이라 실제로는 연결되지 않는 번호입니다. 1:1 문의를 이용해 주세요.</p>
+    </div>
+  </section>
+
+  <section id="write" aria-labelledby="write-title">
+    <h2 id="write-title">1:1 문의</h2>
+    <div>
+      <p>남긴 글은 공개되지 않고 이 페이지를 만든 사람만 봅니다. 실명, 연락처, 학번 같은 개인정보는 적지 마세요.</p>
+      <p id="closed" class="closed" hidden>온라인 접수를 준비하고 있습니다. 아직 글을 보낼 수 없습니다.</p>
+      <form id="ask-form" novalidate>
+        <label for="kind">문의 종류</label>
+        <select id="kind" name="kind"><option>입학</option><option>수업과 학적</option><option>학생 생활과 동아리</option><option>시설 이용</option><option>서림제</option><option>홈페이지</option><option>기타</option></select>
+        <label for="nick">별명</label>
+        <input id="nick" name="nick" maxlength="20" autocomplete="off" required>
+        <label for="title">제목</label>
+        <input id="title" name="title" maxlength="60" autocomplete="off" required>
+        <label for="body">내용</label>
+        <textarea id="body" name="body" rows="8" maxlength="2000" required></textarea>
+        <p class="count"><span id="count">0</span>/2,000자</p>
+        <div class="trap" aria-hidden="true"><label for="website">비워 두세요</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <button type="submit">문의 보내기</button>
+        <p id="ask-msg" class="msg" role="alert"></p>
+      </form>
+      <div id="done" class="done" tabindex="-1" hidden>
+        <h3>문의를 접수했습니다</h3>
+        <p>답변을 볼 때 필요한 접수번호입니다. 적어 두세요.</p>
+        <p class="code"><output id="code"></output><button id="copy" type="button">복사</button></p>
+        <button id="again" type="button">다른 문의 쓰기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="answer" aria-labelledby="answer-title">
+    <h2 id="answer-title">답변 확인</h2>
+    <div>
+      <form id="find-form" class="inline" novalidate>
+        <label for="ticket">접수번호</label>
+        <div><input id="ticket" name="ticket" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-12345"><button type="submit">확인</button></div>
+        <p id="find-note" class="msg" role="alert"></p>
+      </form>
+      <article id="reply" tabindex="-1" hidden>
+        <p id="r-meta"></p><h3 id="r-title"></h3><p id="r-body"></p>
+        <h4>답변</h4><p id="r-answer"></p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="img/wordmark.webp?v=2" width="452" height="124" loading="lazy" alt="서림대학교 Seorim University">
+  <dl>
+    <div><dt>대표전화</dt><dd>02-0923-1000</dd></div>
+    <div><dt>상담 시간</dt><dd>평일 09:00~18:00</dd></div>
+  </dl>
+  <ul>
+    <li><a href="contact.html#phone">전화 문의</a></li>
+    <li><a href="contact.html#write">1:1 문의</a></li>
+    <li><a href="contact.html#answer">답변 확인</a></li>
+    <li><a href="map.html">캠퍼스 맵</a></li>
+  </ul>
+  <p>서림대학교는 가상의 대학입니다. 전화번호도 가상의 번호라 연결되지 않습니다.</p>
+</footer>
+<script src="contact.js"></script>
+</body>
+</html>

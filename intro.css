@@ -115,9 +115,19 @@ nav .logo img { width: 116px; }
 .campus strong { display: block; font: 500 clamp(26px, 3vw, 38px)/1.3 var(--serif); }
 .campus:hover strong { color: var(--gold); }
 .campus:focus-visible { outline-offset: -4px; }
-footer { padding: 20px var(--side); background: var(--navy); color: #c9d0d9; font-size: 15px; border-top: 1px solid rgb(199 171 117 / .4); }
+footer { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px clamp(28px, 5vw, 72px); padding: 38px var(--side) 30px; background: var(--navy); color: #d3dae2; font-size: 16px; border-top: 1px solid rgb(199 171 117 / .4); }
+footer img { width: 170px; }
+footer dl { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0; }
+footer dt { font-size: 14px; color: var(--gold); }
+footer dd { margin: 0; color: var(--ivory); font-variant-numeric: tabular-nums; }
+footer ul { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+footer ul a { display: inline-block; padding: 8px 0; }
+footer ul a:hover { color: var(--gold); }
+footer > p { grid-column: 1 / -1; font-size: 14px; }
 
 @media (max-width: 1020px) {
+  footer { grid-template-columns: auto 1fr; }
+  footer ul { grid-column: 1 / -1; }
   .marks { grid-template-columns: repeat(4, 1fr); }
   .layers article { grid-template-columns: 130px 1fr; gap: 20px; }
 }
@@ -125,6 +135,8 @@ footer { padding: 20px var(--side); background: var(--navy); color: #c9d0d9; fon
   body { font-size: 16px; }
   nav { font-size: 15px; gap: 14px; }
   nav .logo img { width: 84px; }
+  nav .wide { display: none; }
+  footer { grid-template-columns: 1fr; }
   .symbol { display: block; }
   .stage { position: relative; top: 0; height: auto; padding: 56px 0 0; }
   .stack { width: min(56vw, 300px); margin: 10px 0 40px; }

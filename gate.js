@@ -2,11 +2,11 @@
  * 분위기를 위한 장치이며 보안 기능은 아니다. */
 (function () {
   "use strict";
-  const KEY = "seorim-entered", root = document.documentElement, map = /map\.html$/.test(location.pathname);
+  const KEY = "seorim-entered", root = document.documentElement, page = (/\/(map|contact)(\.html)?$/.exec(location.pathname) || [])[1];
   let open = false;
-  try { open = sessionStorage.getItem(KEY) === "1"; } catch (e) { open = map; }      // 저장소가 막힌 브라우저에서 지도가 되돌아가지 않게
+  try { open = sessionStorage.getItem(KEY) === "1"; } catch (e) { open = !!page; }      // 저장소가 막힌 브라우저에서 안쪽 페이지가 되돌아가지 않게
   if (open) return;
-  if (map) { location.replace("index.html?map" + location.hash); return; }
+  if (page) { location.replace("index.html?" + page + location.hash); return; }
 
   root.classList.add("locked");
   document.addEventListener("DOMContentLoaded", () => {
@@ -20,7 +20,8 @@
       if (!/^\d{6}$/.test(box.value)) { say(true); box.focus(); return; }
       box.value = ""; box.blur();
       try { sessionStorage.setItem(KEY, "1"); } catch (err) { /* 저장하지 못해도 들어간다 */ }
-      if (location.search === "?map") { location.replace("map.html" + location.hash); return; }
+      const next = { "?map": "map.html", "?contact": "contact.html" }[location.search];
+      if (next) { location.replace(next + location.hash); return; }
       root.classList.remove("locked");
       const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)) || document.getElementById("symbol");
       requestAnimationFrame(() => to.scrollIntoView());

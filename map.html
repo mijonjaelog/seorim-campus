@@ -20,9 +20,12 @@
 <nav class="sign" aria-label="캠퍼스 시설">
   <div class="brand">
     <img class="shield" src="img/emblem.webp" width="512" height="645" alt="">
-    <div><h1><img class="mark" src="img/wordmark.webp" width="452" height="124" alt="서림대학교 Seorim University"></h1><p>캠퍼스 맵 <a href="index.html">학교 소개</a></p></div>
+    <div><h1><img class="mark" src="img/wordmark.webp?v=2" width="452" height="124" alt="서림대학교 Seorim University"></h1><p>캠퍼스 맵 <a href="index.html">학교 소개</a></p></div>
   </div>
+  <div class="find"><input id="find" type="search" maxlength="30" autocomplete="off" spellcheck="false" placeholder="건물, 학과 검색" aria-label="건물, 학과, 시설 검색" aria-controls="list"></div>
   <ol id="list"></ol>
+  <p id="find-msg" role="status"></p>
+  <a class="ask" href="contact.html">문의하기</a>
 </nav>
 
 <aside id="info" class="panel" aria-live="polite" aria-labelledby="info-name" hidden>

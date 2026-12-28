@@ -15,6 +15,33 @@
     li.append(b); $("list").append(li); rows[f.id] = b;
   });
 
+  /* ---------- 검색 ----------
+   * 한글을 낱자로 풀어 비교해서 "조ㄹ", "졸"처럼 입력하는 도중에도 "조리"를 찾는다 */
+  const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JUNG = "ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ".split(" "),
+    JONG = " ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ".split(" ");
+  const plain = s => s.normalize("NFC").toLowerCase().replace(/[\s·.,()~:]/g, "");
+  const jamo = s => [...s].map(c => { const n = c.charCodeAt(0) - 0xac00; return n < 0 || n > 11171 ? c : CHO[n / 588 | 0] + JUNG[(n % 588) / 28 | 0] + JONG[n % 28]; });
+  function has(text, q) { const a = jamo(plain(text)); return a.some((c, i) => a.slice(i).join("").startsWith(q)); }
+  const words = f => [f.name, f.no, ...f.depts, ...f.places, f.use, ...f.people.map(p => D.characters[p[0]].name), f.summary].filter(Boolean);
+  const find = $("find");
+  function search() {
+    const q = jamo(plain(find.value)).join(""); let n = 0;
+    D.facilities.forEach(f => {
+      const hit = q && words(f).find(w => has(w, q)), show = !q || hit; n += show ? 1 : 0;
+      const row = rows[f.id], old = row.querySelector("small"); if (old) old.remove();
+      row.parentNode.hidden = !show;
+      if (hit && hit !== f.name && hit !== f.no && hit !== f.summary) row.lastChild.append(el("small", "", hit));
+    });
+    $("find-msg").textContent = q && !n ? "맞는 시설이 없습니다." : ""; $("list").hidden = !n; $("list").scrollLeft = 0;
+  }
+  find.addEventListener("input", search);
+  find.addEventListener("keydown", e => {
+    e.stopPropagation();                                  // 방향키가 지도를 움직이지 않게
+    if (e.isComposing) return;
+    if (e.key === "Escape") { find.value = ""; search(); }
+    if (e.key === "Enter" && find.value.trim()) { const f = D.facilities.find(x => !rows[x.id].parentNode.hidden); if (f) { select(f.id, true); find.blur(); } }
+  });
+
   /* ---------- 시설 정보 ---------- */
   function section(title, nodes) { const s = el("section"); s.append(el("h3", "", title), ...nodes); return s; }
   function items(list) { const u = el("ul"); list.forEach(t => u.append(el("li", "", t))); return u; }
@@ -35,7 +62,7 @@
   function select(id, fly) {
     selected = id;
     for (const k in rows) rows[k].setAttribute("aria-current", String(k === id));
-    if (id) { showInfo(byId[id]); const r = rows[id], ol = $("list"); if (ol.scrollWidth > ol.clientWidth) ol.scrollLeft = r.offsetLeft - ol.clientWidth / 2 + r.offsetWidth / 2; }
+    if (id) { showInfo(byId[id]); const r = rows[id], ol = $("list"); if (ol.scrollWidth > ol.clientWidth) ol.scrollLeft = r.offsetLeft - ol.offsetLeft - ol.clientWidth / 2 + r.offsetWidth / 2; }
     else $("info").hidden = true;
     if (map) map.onSelect(id, fly);
   }
