@@ -38,6 +38,7 @@
 | `img/symbol/` | 교표를 나눈 레이어 PNG. 모두 768×968이라 그대로 겹치면 교표가 된다. 순서는 `shield`, `horizon`, `ginkgo`, `star`. `shield-line`은 방패의 금색 선만 |
 | `img/dept/` | 학과 모노그램 PNG (아이보리, 네이비) |
 | `img/jacket/` | 학과별 과잠 목업 |
+| `img/banner/` | 카미챗 소개란 배너 이미지 (소개란에서 이 주소를 불러오므로 이름을 바꾸지 않는다) |
 | `emblem.js` | 3D 화면에 쓰는 휘장 그림 (`img/emblem.webp`와 같은 그림) |
 | `app.js` | 지도의 카메라, 이름표, 정보창 |
 | `style.css` | 지도 화면 디자인 |
