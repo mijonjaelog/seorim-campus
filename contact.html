@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>문의하기 | 서림대학교</title>
-<meta name="description" content="서림대학교 전화 문의와 1:1 문의">
+<meta name="description" content="서림대학교 전화 문의와 문의 방명록">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <meta name="theme-color" content="#142b49">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +18,7 @@
 <nav aria-label="페이지 안내">
   <a class="logo" href="index.html"><img src="img/wordmark.webp?v=2" width="452" height="124" alt="서림대학교 처음으로"></a>
   <a href="#phone">전화 문의</a>
-  <a href="#write">1:1 문의</a>
-  <a href="#answer">답변 확인</a>
+  <a href="#write">문의 방명록</a>
   <a class="wide" href="map.html">캠퍼스 맵</a>
 </nav>
 
@@ -37,50 +36,39 @@
         <tr><th scope="row">학생 생활과 동아리</th><td>02-0923-1030</td></tr>
         <tr><th scope="row">시설 이용</th><td>02-0923-1040</td></tr>
       </table>
-      <p class="note">가상의 대학이라 실제로는 연결되지 않는 번호입니다. 1:1 문의를 이용해 주세요.</p>
+      <p class="note">가상의 대학이라 실제로는 연결되지 않는 번호입니다. 아래 방명록에 글을 남겨 주세요.</p>
     </div>
   </section>
 
   <section id="write" aria-labelledby="write-title">
-    <h2 id="write-title">1:1 문의</h2>
+    <h2 id="write-title">문의 방명록</h2>
     <div>
-      <p>남긴 글은 공개되지 않고 이 페이지를 만든 사람만 봅니다. 실명, 연락처, 학번 같은 개인정보는 적지 마세요.</p>
-      <p id="closed" class="closed" hidden>온라인 접수를 준비하고 있습니다. 아직 글을 보낼 수 없습니다.</p>
+      <p>글을 남기면 아래에 바로 올라갑니다. 비공개로 쓴 글은 글쓴이와 관리자만 읽습니다. 실명, 연락처, 학번 같은 개인정보는 적지 마세요.</p>
+      <p id="closed" class="closed" hidden>방명록을 준비하고 있습니다. 아직 글을 남길 수 없습니다.</p>
       <form id="ask-form" novalidate>
-        <label for="kind">문의 종류</label>
-        <select id="kind" name="kind"><option>입학</option><option>수업과 학적</option><option>학생 생활과 동아리</option><option>시설 이용</option><option>서림제</option><option>홈페이지</option><option>기타</option></select>
-        <label for="nick">별명</label>
-        <input id="nick" name="nick" maxlength="20" autocomplete="off" required>
-        <label for="title">제목</label>
-        <input id="title" name="title" maxlength="60" autocomplete="off" required>
+        <div class="two">
+          <div><label for="nick">별명</label><input id="nick" name="nick" maxlength="20" autocomplete="off" required></div>
+          <div><label for="pin">비밀번호 숫자 네 자리</label><input id="pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" aria-describedby="pin-note" required></div>
+        </div>
+        <p id="pin-note" class="note">글을 지우거나 비공개 글을 다시 볼 때 필요합니다. 잊으면 찾을 수 없습니다.</p>
         <label for="body">내용</label>
-        <textarea id="body" name="body" rows="8" maxlength="2000" required></textarea>
-        <p class="count"><span id="count">0</span>/2,000자</p>
+        <textarea id="body" name="body" rows="5" maxlength="1000" required></textarea>
+        <p class="count"><span id="count">0</span>/1,000자</p>
         <div class="trap" aria-hidden="true"><label for="website">비워 두세요</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-        <button type="submit">문의 보내기</button>
+        <div class="send"><label class="check"><input id="priv" name="priv" type="checkbox">비공개로 쓰기</label><button type="submit">글 남기기</button></div>
         <p id="ask-msg" class="msg" role="alert"></p>
       </form>
-      <div id="done" class="done" tabindex="-1" hidden>
-        <h3>문의를 접수했습니다</h3>
-        <p>답변을 볼 때 필요한 접수번호입니다. 적어 두세요.</p>
-        <p class="code"><output id="code"></output><button id="copy" type="button">복사</button></p>
-        <button id="again" type="button">다른 문의 쓰기</button>
-      </div>
-    </div>
-  </section>
 
-  <section id="answer" aria-labelledby="answer-title">
-    <h2 id="answer-title">답변 확인</h2>
-    <div>
-      <form id="find-form" class="inline" novalidate>
-        <label for="ticket">접수번호</label>
-        <div><input id="ticket" name="ticket" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-12345"><button type="submit">확인</button></div>
-        <p id="find-note" class="msg" role="alert"></p>
-      </form>
-      <article id="reply" tabindex="-1" hidden>
-        <p id="r-meta"></p><h3 id="r-title"></h3><p id="r-body"></p>
-        <h4>답변</h4><p id="r-answer"></p>
-      </article>
+      <div id="board">
+        <h3 id="board-title" tabindex="-1">남긴 글 <span id="total"></span></h3>
+        <p id="board-msg" class="note" role="status"></p>
+        <ol id="posts"></ol>
+        <button id="more" class="plain" type="button" hidden>이전 글 더 보기</button>
+        <details id="owner">
+          <summary>관리자</summary>
+          <form id="owner-form" class="ask-pin" novalidate><label for="owner-word">관리자 비밀번호</label><div><input id="owner-word" type="password" autocomplete="off"><button type="submit">확인</button></div><p class="msg" role="alert"></p></form>
+        </details>
+      </div>
     </div>
   </section>
 </main>
@@ -93,8 +81,7 @@
   </dl>
   <ul>
     <li><a href="contact.html#phone">전화 문의</a></li>
-    <li><a href="contact.html#write">1:1 문의</a></li>
-    <li><a href="contact.html#answer">답변 확인</a></li>
+    <li><a href="contact.html#write">문의 방명록</a></li>
     <li><a href="map.html">캠퍼스 맵</a></li>
   </ul>
   <p>서림대학교는 가상의 대학입니다. 전화번호도 가상의 번호라 연결되지 않습니다.</p>
