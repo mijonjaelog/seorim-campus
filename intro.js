@@ -34,7 +34,7 @@
   });
   function show(d, move) {
     const en = d.back.join(" "), place = facilities.find(f => f.depts.includes(d.name));
-    $("v-jacket").src = `img/jacket/${d.no}.webp`;
+    $("v-jacket").src = `img/jacket/${d.no}.webp?v=2`;
     $("v-jacket").alt = `${d.name} 과잠 앞면과 뒷면. 등판에 SEORIM UNIV.와 ${en}, 왼쪽 손목에 ${d.mark} 모노그램`;
     $("v-mark").src = png(d, "ivory"); $("v-mark").alt = `${d.mark} 모노그램`;
     $("v-name").textContent = d.name; $("v-en").textContent = en;
