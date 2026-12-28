@@ -8,7 +8,7 @@
 window.CAMPUS = {
   /* 교표의 상징. layer: img/symbol/의 레이어 PNG 이름, about: 소개 페이지의 설명 */
   identity: {
-    name: "서림대학교", hanja: "西林大學校", en: "SEORIM COLLEGE",
+    name: "서림대학교", hanja: "西林大學校", en: "SEORIM UNIVERSITY",
     symbols: [
       { name: "은행나무", text: "배움과 성장, 함께 이루는 숲.", layer: "ginkgo",
         about: "마주 선 두 그루입니다. 줄기에서 갈라진 가지마다 부채꼴 은행잎이 펼쳐지고, 두 나무의 잎이 가운데에서 만나 숲을 이룹니다." },

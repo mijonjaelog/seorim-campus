@@ -203,7 +203,7 @@ window.CampusBuildings = function (ctx) {
       m.position.set(p[0], y + 2.75, p[1]); k.position.set(p[0], y + 0.2, p[1]); [m, k].forEach(q => { q.castShadow = q.receiveShadow = true; scene.add(q); });
     });
     roof(c);
-    crest(x, y + 22.1, front + 4.12, 3); sign("서림대학교", "SEORIM COLLEGE", x, y + 19.1, front + 4.08, 10, 2.7);
+    crest(x, y + 22.1, front + 4.12, 3); sign("서림대학교", "SEORIM UNIVERSITY", x, y + 19.1, front + 4.08, 10, 2.7);
     [-1, 1].forEach(s => {
       for (let i = 0; i < 6; i++) tree(x + s * (17 + i * 5.8), y, tz1 - 3 + (i % 2) * 0.8, 0.72, 4);
       B.box("hedge", x + s * 31, y, tz1 - 1, 36, 0.7, 1.4);
