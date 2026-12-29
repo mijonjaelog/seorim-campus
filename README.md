@@ -41,6 +41,7 @@
 | `img/people/` | 캐릭터 얼굴(`id-face.webp`)과 학과 페이지 사진(`id.webp`) |
 | `img/jacket/` | 학과별 과잠 목업 |
 | `img/banner/` | 카미챗 소개란 배너 이미지 (소개란에서 이 주소를 불러오므로 이름을 바꾸지 않는다) |
+| `img/kamichat/` | 카미챗 류이준 소개에서 불러오는 이미지 (이름을 바꾸지 않는다) |
 | `emblem.js` | 3D 화면에 쓰는 휘장 그림 (`img/emblem.webp`와 같은 그림) |
 | `app.js` | 지도의 카메라, 이름표, 정보창 |
 | `style.css` | 지도 화면 디자인 |
