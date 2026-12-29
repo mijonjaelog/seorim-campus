@@ -51,22 +51,16 @@ window.CAMPUS = {
     { depts: ["호텔조리학과", "호텔관광경영학과"], work: "식음료 서비스와 행사 운영" }
   ],
 
-  /* 캐릭터. 사진: img/people/에 id-face.webp(얼굴, 정사각형)와 id.webp(학과 페이지) */
+  /* 캐릭터. 사진: img/people/에 id-face.webp(얼굴, 정사각형)와 id.webp(학과 페이지 카드, 정사각형). work: 작품 이름 */
   characters: {
     yijun: {
       name: "류이준",
-      dept: "호텔조리학과", year: "2학년", friend: "yohan",
-      photo: "흰 조리복을 입고 거품기로 반죽을 젓는 류이준",
-      role: "메뉴 준비와 조리, 음료 제조, 바 운영을 맡았습니다.",
-      drink: { name: "AFTERTASTE", ko: "애프터테이스트", what: "얼그레이 유자 스파클링", price: "4,000원", about: "첫 모금은 상큼하고, 차의 향이 은은하게 남습니다." },
+      dept: "호텔조리학과", age: "22세", work: "일단 한잔할래?",
       note: "최요한과는 겹지인을 통해 친해진 대학 친구."
     },
     yohan: {
       name: "최요한",
-      dept: "모델학과", year: "2학년", friend: "yijun",
-      photo: "짙은 정장을 입고 긴 복도를 걸어오는 최요한",
-      role: "콘셉트와 포스터, 홍보, 주문과 서빙, 포토존을 맡았습니다.",
-      drink: { name: "FLASH", ko: "플래시", what: "블루 레몬 스파클링", price: "4,000원", about: "촬영장의 카메라 플래시에서 따온 푸르고 청량한 음료입니다." },
+      dept: "모델학과", age: "22세", work: "대학생 개씹쓰레기",
       note: "류이준과는 겹지인을 통해 친해진 대학 친구."
     }
   },
