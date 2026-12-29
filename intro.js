@@ -40,7 +40,7 @@
     $("v-name").textContent = d.name; $("v-en").textContent = en;
     $("v-more").href = `dept.html#${d.file}`;
     const who = Object.keys(characters).find(id => characters[id].dept === d.name), face = $("v-face"); face.hidden = !who;
-    if (who) { face.href = `dept.html#${d.file}`; face.replaceChildren(el("img", { src: `img/people/${who}-face.webp`, width: 320, height: 320, alt: "" }), el("span", {}, el("strong", { textContent: characters[who].name }), `${characters[who].age}, 《${characters[who].work}》`)); }
+    if (who) { face.href = `dept.html#${d.file}`; face.replaceChildren(el("img", { src: `img/people/${who}-face.webp`, width: 320, height: 320, alt: "" }), el("span", {}, el("strong", { textContent: characters[who].name }), characters[who].age, ...characters[who].works.map(w => el("span", { className: "work", textContent: `《${w}》` })))); }
     $("v-place").replaceChildren(...(place ? [el("a", { href: `map.html#${place.id}`, textContent: `${place.name} 지도에서 보기` })] : []));
     for (const x of buttons) { const on = x.d === d; x.b.setAttribute("aria-pressed", on); x.mark.src = png(x.d, on ? "ivory" : "navy"); }
     if (move && $("view").getBoundingClientRect().top < 0) $("view").scrollIntoView();

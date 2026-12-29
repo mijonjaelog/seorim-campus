@@ -51,16 +51,16 @@ window.CAMPUS = {
     { depts: ["호텔조리학과", "호텔관광경영학과"], work: "식음료 서비스와 행사 운영" }
   ],
 
-  /* 캐릭터. 사진: img/people/에 id-face.webp(얼굴, 정사각형)와 id.webp(학과 페이지 카드, 정사각형). work: 작품 이름 */
+  /* 캐릭터. 사진: img/people/에 id-face.webp(얼굴, 정사각형)와 id.webp(학과 페이지 카드, 정사각형). works: 작품 이름 */
   characters: {
     yijun: {
       name: "류이준",
-      dept: "호텔조리학과", age: "22세", work: "일단 한잔할래?",
+      dept: "호텔조리학과", age: "22세", works: ["진짜는 여기 있다", "BACKSTAGE : 2019"],
       note: "최요한과는 겹지인을 통해 친해진 대학 친구."
     },
     yohan: {
       name: "최요한",
-      dept: "모델학과", age: "22세", work: "대학생 개씹쓰레기",
+      dept: "모델학과", age: "22세", works: ["bad_bet_planning"],
       note: "류이준과는 겹지인을 통해 친해진 대학 친구."
     }
   },

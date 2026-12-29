@@ -19,7 +19,7 @@
     const c = characters[id];
     return el("section", { className: "cast" }, el("h2", { textContent: "등장 캐릭터" }),
       el("article", {}, el("img", { src: `img/people/${id}.webp?v=2`, width: 500, height: 500, loading: "lazy", alt: `${c.name}` }),
-        el("div", {}, el("h3", { textContent: c.name }), el("p", { textContent: c.age }), el("p", { className: "work", textContent: `《${c.work}》` }))));
+        el("div", {}, el("h3", { textContent: c.name }), el("p", { textContent: c.age }), ...c.works.map(w => el("p", { className: "work", textContent: `《${w}》` })))));
   }
   function place(d) {
     const f = facilities.find(x => x.depts.includes(d.name));

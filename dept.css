@@ -5,8 +5,8 @@ main h1:focus { outline: none; }
 .top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px clamp(24px, 6vw, 96px); padding: clamp(40px, 6vw, 84px) var(--side); background: var(--navy); color: var(--ivory); }
 .top h1 { font: 500 clamp(38px, 6vw, 76px)/1.2 var(--serif); }
 .top .en { margin-top: 6px; color: var(--gold); }
-.top h2 { margin-top: clamp(28px, 4vw, 52px); font: 500 16px/1.5 "IBM Plex Sans KR", sans-serif; color: #d3dae2; }
-.study { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 4px; font: 500 clamp(20px, 2vw, 26px)/1.5 var(--serif); }
+.top h2 { margin-top: clamp(28px, 4vw, 52px); font: 500 15px/1.5 "IBM Plex Sans KR", sans-serif; color: var(--gold); }
+.study { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 4px; font-size: 17px; }
 .top > img { width: clamp(220px, 28vw, 380px); }
 
 .room { display: grid; grid-template-columns: 7fr 5fr; align-items: center; gap: clamp(24px, 5vw, 72px); padding: clamp(52px, 7vw, 100px) var(--side); }

@@ -97,7 +97,7 @@ nav .logo img { width: 116px; }
 /* 학과 */
 .dept { padding: clamp(60px, 8vw, 112px) var(--side); }
 .view { background: #f6eae9; display: grid; grid-template-columns: 2.1fr 1fr; margin-top: 34px; scroll-margin-top: 76px; }
-@media (min-width: 761px) { .view { min-height: 512px; } }
+@media (min-width: 761px) { .view { min-height: 526px; } }
 .view > img { align-self: center; width: 100%; }
 .card { background: var(--navy); color: var(--ivory); padding: 26px 28px 24px; display: flex; flex-direction: column; justify-content: center; }
 .card > img { width: min(100%, 250px); margin: 0 auto 14px; }
@@ -106,6 +106,7 @@ nav .logo img { width: 116px; }
 .go a { display: inline-block; padding: 6px 0; }
 .face { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-size: 15px; line-height: 1.45; text-decoration: none; }
 .face img { width: 76px; border-radius: 4px; }
+.face .work { display: block; margin-left: -.4em; }
 .face strong { display: block; font-size: 17px; font-weight: 600; }
 .face:hover strong { color: var(--gold); }
 .marks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-top: 20px; }
