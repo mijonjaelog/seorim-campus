@@ -60,7 +60,7 @@ window.CAMPUS = {
     },
     yohan: {
       name: "최요한",
-      dept: "모델학과", age: "22세", works: ["bad_bet_planning"],
+      dept: "모델학과", age: "22세", works: ["Bad bet planning"],
       note: "류이준과는 겹지인을 통해 친해진 대학 친구."
     }
   },
