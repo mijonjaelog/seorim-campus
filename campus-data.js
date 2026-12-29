@@ -55,7 +55,7 @@ window.CAMPUS = {
   characters: {
     yijun: {
       name: "류이준",
-      dept: "호텔조리학과", age: "22세", works: ["진짜는 여기 있다", "BACKSTAGE : 2019"],
+      dept: "호텔조리학과", age: "22세", works: ["진짜가 여기 있다", "BACKSTAGE : 2019"],
       note: "최요한과는 겹지인을 통해 친해진 대학 친구."
     },
     yohan: {
