@@ -44,16 +44,20 @@
 
   /* ---------- 시설 정보 ---------- */
   function section(title, nodes) { const s = el("section"); s.append(el("h3", "", title), ...nodes); return s; }
+  const deptPage = name => "dept.html#" + D.departments.find(d => d.name === name).file;
+  function deptLinks(list) { const u = el("ul", "depts"); list.forEach(t => { const li = el("li"), a = el("a", "", t); a.href = deptPage(t); li.append(a); u.append(li); }); return u; }
   function items(list) { const u = el("ul"); list.forEach(t => u.append(el("li", "", t))); return u; }
   function showInfo(f) {
     $("info-no").textContent = f.no; $("info-name").textContent = f.name; $("info-summary").textContent = f.summary;
     const img = $("info-photo"); img.hidden = !f.photo; if (f.photo) { img.src = f.photo; img.alt = f.name + " 전경"; } else img.removeAttribute("src");
     const people = f.people.map(([id, role]) => {
-      const c = D.characters[id], d = el("div", "person");
-      d.append(el("strong", "", c.name), el("em", "", c.dept), el("div", "", role), el("div", "rel", c.note)); return d;
+      const c = D.characters[id], d = el("a", "person"), face = el("img"); d.href = deptPage(c.dept);
+      Object.assign(face, { src: `img/people/${id}-face.webp`, width: 320, height: 320, alt: `${c.name} 얼굴` });
+      const text = el("div"); text.append(el("strong", "", c.name), el("em", "", c.dept), el("div", "", role), el("div", "rel", c.note));
+      d.append(face, text); return d;
     });
     $("info-body").replaceChildren(
-      f.depts.length ? section("소속 학과", [items(f.depts)]) : section("기능", [el("p", "none", f.use + " (소속 학과 없음)")]),
+      f.depts.length ? section("소속 학과", [deptLinks(f.depts)]) : section("기능", [el("p", "none", f.use + " (소속 학과 없음)")]),
       section("주요 시설", [items(f.places)]),
       section("관련 캐릭터", people.length ? people : [el("p", "none", "등록된 캐릭터가 없습니다.")])
     );

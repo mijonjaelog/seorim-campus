@@ -2,7 +2,7 @@
  * 분위기를 위한 장치이며 보안 기능은 아니다. */
 (function () {
   "use strict";
-  const KEY = "seorim-entered", root = document.documentElement, page = (/\/(map|contact)(\.html)?$/.exec(location.pathname) || [])[1];
+  const KEY = "seorim-entered", root = document.documentElement, page = (/\/(map|contact|dept)(\.html)?$/.exec(location.pathname) || [])[1];
   let open = false;
   try { open = sessionStorage.getItem(KEY) === "1"; } catch (e) { open = !!page; }      // 저장소가 막힌 브라우저에서 안쪽 페이지가 되돌아가지 않게
   if (open) return;
@@ -22,7 +22,7 @@
       if (!/^\d{6}$/.test(box.value)) { say(true); box.focus(); return; }
       box.value = ""; box.blur();
       try { sessionStorage.setItem(KEY, "1"); } catch (err) { /* 저장하지 못해도 들어간다 */ }
-      const next = { "?map": "map.html", "?contact": "contact.html" }[location.search];
+      const next = { "?map": "map.html", "?contact": "contact.html", "?dept": "dept.html" }[location.search];
       if (next) { location.replace(next + location.hash); return; }
       root.classList.remove("locked");
       const to = location.hash.length > 1 && document.getElementById(location.hash.slice(1)) || document.getElementById("symbol");

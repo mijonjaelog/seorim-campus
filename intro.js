@@ -2,7 +2,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-  const { identity, departments, facilities } = window.CAMPUS;
+  const { identity, departments, facilities, characters } = window.CAMPUS;
 
   /* 교표 레이어 */
   const stack = $("stack"), fold = $("fold");
@@ -38,6 +38,9 @@
     $("v-jacket").alt = `${d.name} 과잠 앞면과 뒷면. 등판에 SEORIM UNIV.와 ${en}, 왼쪽 손목에 ${d.mark} 모노그램`;
     $("v-mark").src = png(d, "ivory"); $("v-mark").alt = `${d.mark} 모노그램`;
     $("v-name").textContent = d.name; $("v-en").textContent = en;
+    $("v-more").href = `dept.html#${d.file}`;
+    const who = Object.keys(characters).find(id => characters[id].dept === d.name), face = $("v-face"); face.hidden = !who;
+    if (who) { face.href = `dept.html#${d.file}`; face.replaceChildren(el("img", { src: `img/people/${who}-face.webp`, width: 320, height: 320, alt: "" }), el("span", {}, el("strong", { textContent: characters[who].name }), `${d.name} ${characters[who].year}`)); }
     $("v-place").replaceChildren(...(place ? [el("a", { href: `map.html#${place.id}`, textContent: `${place.name} 지도에서 보기` })] : []));
     for (const x of buttons) { const on = x.d === d; x.b.setAttribute("aria-pressed", on); x.mark.src = png(x.d, on ? "ivory" : "navy"); }
     if (move && $("view").getBoundingClientRect().top < 0) $("view").scrollIntoView();

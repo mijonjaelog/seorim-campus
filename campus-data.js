@@ -21,27 +21,52 @@ window.CAMPUS = {
     ]
   },
 
-  /* 학과 모노그램과 과잠. file: img/dept/ PNG 이름, back: 과잠 등판의 줄 나눔 */
+  /* 학과. file: 학과 페이지 주소(dept.html#file)와 img/dept/ PNG 이름, back: 과잠 등판의 줄 나눔, study: 배우는 것 */
   departments: [
-    { no: "01", name: "호텔조리학과", mark: "HC", file: "hotel-culinary", back: ["HOTEL", "CULINARY ARTS"] },
-    { no: "02", name: "모델학과", mark: "M", file: "model", back: ["MODEL"] },
-    { no: "03", name: "방송영상학과", mark: "BF", file: "broadcasting-film", back: ["BROADCASTING", "& FILM"] },
-    { no: "04", name: "실용음악학과", mark: "PM", file: "practical-music", back: ["PRACTICAL MUSIC"] },
-    { no: "05", name: "패션디자인학과", mark: "FD", file: "fashion-design", back: ["FASHION DESIGN"] },
-    { no: "06", name: "뷰티미용학과", mark: "B", file: "beauty", back: ["BEAUTY", "& COSMETOLOGY"] },
-    { no: "07", name: "시각디자인학과", mark: "VD", file: "visual-design", back: ["VISUAL DESIGN"] },
-    { no: "08", name: "호텔관광경영학과", mark: "TM", file: "tourism-management", back: ["HOTEL & TOURISM", "MANAGEMENT"] }
+    { no: "01", name: "호텔조리학과", mark: "HC", file: "hotel-culinary", back: ["HOTEL", "CULINARY ARTS"],
+      study: ["조리", "식음료", "메뉴 개발", "위생관리", "외식서비스"] },
+    { no: "02", name: "모델학과", mark: "M", file: "model", back: ["MODEL"],
+      study: ["워킹", "포징", "패션쇼", "촬영", "이미지 연출"] },
+    { no: "03", name: "방송영상학과", mark: "BF", file: "broadcasting-film", back: ["BROADCASTING", "& FILM"],
+      study: ["촬영", "편집", "연출", "콘텐츠 제작"] },
+    { no: "04", name: "실용음악학과", mark: "PM", file: "practical-music", back: ["PRACTICAL MUSIC"],
+      study: ["보컬", "작곡", "악기", "공연", "음향"] },
+    { no: "05", name: "패션디자인학과", mark: "FD", file: "fashion-design", back: ["FASHION DESIGN"],
+      study: ["의상 디자인", "제작", "스타일링"] },
+    { no: "06", name: "뷰티미용학과", mark: "B", file: "beauty", back: ["BEAUTY", "& COSMETOLOGY"],
+      study: ["헤어", "메이크업", "뷰티 스타일링"] },
+    { no: "07", name: "시각디자인학과", mark: "VD", file: "visual-design", back: ["VISUAL DESIGN"],
+      study: ["그래픽", "광고", "편집디자인", "브랜딩"] },
+    { no: "08", name: "호텔관광경영학과", mark: "TM", file: "tourism-management", back: ["HOTEL & TOURISM", "MANAGEMENT"],
+      study: ["관광", "호텔 서비스", "행사 운영", "경영"] }
   ],
 
+  /* 학과끼리 함께하는 일 */
+  together: [
+    { depts: ["호텔조리학과", "모델학과"], work: "서림제 연합 주점 BACKSTAGE" },
+    { depts: ["모델학과", "패션디자인학과"], work: "교내 패션쇼와 졸업작품전" },
+    { depts: ["모델학과", "뷰티미용학과"], work: "촬영과 메이크업 실습" },
+    { depts: ["방송영상학과", "실용음악학과"], work: "뮤직비디오와 공연 촬영" },
+    { depts: ["시각디자인학과", "방송영상학과"], work: "영상 그래픽과 광고 제작" },
+    { depts: ["호텔조리학과", "호텔관광경영학과"], work: "식음료 서비스와 행사 운영" }
+  ],
+
+  /* 캐릭터. 사진: img/people/에 id-face.webp(얼굴, 정사각형)와 id.webp(학과 페이지) */
   characters: {
     yijun: {
       name: "류이준",
-      dept: "호텔조리학과",
+      dept: "호텔조리학과", year: "2학년", friend: "yohan",
+      photo: "흰 조리복을 입고 거품기로 반죽을 젓는 류이준",
+      role: "메뉴 준비와 조리, 음료 제조, 바 운영을 맡았습니다.",
+      drink: { name: "AFTERTASTE", ko: "애프터테이스트", what: "얼그레이 유자 스파클링", price: "4,000원", about: "첫 모금은 상큼하고, 차의 향이 은은하게 남습니다." },
       note: "최요한과는 겹지인을 통해 친해진 대학 친구."
     },
     yohan: {
       name: "최요한",
-      dept: "모델학과",
+      dept: "모델학과", year: "2학년", friend: "yijun",
+      photo: "짙은 정장을 입고 긴 복도를 걸어오는 최요한",
+      role: "콘셉트와 포스터, 홍보, 주문과 서빙, 포토존을 맡았습니다.",
+      drink: { name: "FLASH", ko: "플래시", what: "블루 레몬 스파클링", price: "4,000원", about: "촬영장의 카메라 플래시에서 따온 푸르고 청량한 음료입니다." },
       note: "류이준과는 겹지인을 통해 친해진 대학 친구."
     }
   },

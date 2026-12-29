@@ -27,6 +27,7 @@
 | --- | --- |
 | `index.html`, `intro.css`, `intro.js` | 소개 페이지 |
 | `map.html` | 3D 캠퍼스 맵 |
+| `dept.html`, `dept.css`, `dept.js` | 학과별 페이지. `dept.html#model`처럼 학과 이름을 붙인다 |
 | `contact.html`, `contact.css`, `contact.js` | 전화 문의, 문의 방명록 |
 | `gate.js` | 학번 입력 |
 | `campus-data.js` | 시설·캐릭터 정보, 건물·도로·보행로 좌표 |
@@ -37,6 +38,7 @@
 | `img/` | 시설 사진, 휘장, 로고타입, 의전 깃발 |
 | `img/symbol/` | 교표를 나눈 레이어 PNG. 모두 768×968이라 그대로 겹치면 교표가 된다. 순서는 `shield`, `horizon`, `ginkgo`, `star`. `shield-line`은 방패의 금색 선만 |
 | `img/dept/` | 학과 모노그램 PNG (아이보리, 네이비) |
+| `img/people/` | 캐릭터 얼굴(`id-face.webp`)과 학과 페이지 사진(`id.webp`) |
 | `img/jacket/` | 학과별 과잠 목업 |
 | `img/banner/` | 카미챗 소개란 배너 이미지 (소개란에서 이 주소를 불러오므로 이름을 바꾸지 않는다) |
 | `emblem.js` | 3D 화면에 쓰는 휘장 그림 (`img/emblem.webp`와 같은 그림) |
