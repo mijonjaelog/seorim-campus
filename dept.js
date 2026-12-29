@@ -18,7 +18,7 @@
   function character(id) {
     const c = characters[id];
     return el("section", { className: "cast" }, el("h2", { textContent: "등장 캐릭터" }),
-      el("article", {}, el("img", { src: `img/people/${id}.webp?v=2`, width: 500, height: 500, loading: "lazy", alt: `${c.name}` }),
+      el("article", {}, el("img", { src: `img/people/${id}.webp?v=3`, width: 500, height: 500, loading: "lazy", alt: `${c.name}` }),
         el("div", {}, el("h3", { textContent: c.name }), el("p", { textContent: c.age }), ...c.works.map(w => el("p", { className: "work", textContent: `《${w}》` })))));
   }
   function place(d) {
@@ -40,7 +40,7 @@
   function jacket(d) {
     const en = d.back.join(" ");
     return el("section", { className: "jacket" }, el("h2", { textContent: "학과 과잠" }),
-      el("img", { src: `img/jacket/${d.no}.webp?v=2`, width: 1280, height: 640, loading: "lazy", alt: `${d.name} 과잠 앞면과 뒷면. 등판에 SEORIM UNIV.와 ${en}, 왼쪽 손목에 ${d.mark} 모노그램` }));
+      el("img", { src: `img/jacket/${d.no}.webp?v=3`, width: 1280, height: 640, loading: "lazy", alt: `${d.name} 과잠 앞면과 뒷면. 등판에 SEORIM UNIV.와 ${en}, 왼쪽 손목에 ${d.mark} 모노그램` }));
   }
 
   let first = true;
